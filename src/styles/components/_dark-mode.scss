@@ -448,8 +448,8 @@ html[data-theme="dark"] {
     }
   }
 
-  // Paper surfaces keep dark ink — they are light by design
-  .storybook-page {
+  // Inner paper pages keep dark ink — covers stay light-on-dark
+  .storybook-page:not(.storybook-cover):not(.storybook-backcover) {
     h1,
     h2,
     h3,
