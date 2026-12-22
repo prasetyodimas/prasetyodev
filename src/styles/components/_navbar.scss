@@ -67,6 +67,9 @@ nav.navbar {
       padding: 0.75rem;
       margin-top: 0.75rem;
       box-shadow: 0 12px 24px rgba(15, 15, 15, 0.08);
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
 
       &.is-open {
         display: block;
