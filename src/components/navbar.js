@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useStaticQuery, graphql, Link } from "gatsby"
 import ThemeToggle from "./themeToggle"
@@ -7,6 +7,7 @@ import ResumeModal from "./resumeModal"
 const Navbar = props => {
   const [isOpen, setIsOpen] = useState(false)
   const [showResume, setShowResume] = useState(false)
+  const togglerRef = useRef(null)
 
   const data = useStaticQuery(graphql`
     {
@@ -28,7 +29,10 @@ const Navbar = props => {
     if (!isOpen) return undefined
 
     const closeOnEscape = event => {
-      if (event.key === "Escape") closeMenu()
+      if (event.key === "Escape") {
+        closeMenu()
+        togglerRef.current?.focus()
+      }
     }
 
     document.addEventListener("keydown", closeOnEscape)
@@ -69,6 +73,7 @@ const Navbar = props => {
           {props.title}
         </a>
         <button
+          ref={togglerRef}
           className={`navbar-toggler ${isOpen ? "is-open" : ""}`}
           type="button"
           aria-expanded={isOpen}
