@@ -41,8 +41,13 @@ const Navbar = props => {
     }
 
     closeOnDesktop()
-    desktopMedia.addEventListener("change", closeOnDesktop)
-    return () => desktopMedia.removeEventListener("change", closeOnDesktop)
+    if (desktopMedia.addEventListener) {
+      desktopMedia.addEventListener("change", closeOnDesktop)
+      return () => desktopMedia.removeEventListener("change", closeOnDesktop)
+    }
+
+    desktopMedia.addListener(closeOnDesktop)
+    return () => desktopMedia.removeListener(closeOnDesktop)
   }, [closeMenu])
 
   return (
