@@ -28,11 +28,23 @@ nav.navbar {
   border-bottom: 1px solid rgba(26, 32, 44, 0.07);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.035);
 
-
   .container {
     position: relative;
     z-index: 1;
     align-items: center;
+    justify-content: space-between;
+  }
+
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    order: 3;
+    margin-left: auto;
+
+    .theme-toggle {
+      margin-left: 0;
+    }
   }
 
   .navbar-brand {
@@ -144,9 +156,11 @@ nav.navbar {
 
   .navbar-collapse {
     justify-content: flex-end;
+    order: 2;
 
     @media screen and (max-width: 991px) {
       position: absolute;
+      order: 4;
       top: calc(100% + 0.65rem);
       right: calc(var(--bs-gutter-x) * 0.5);
       left: calc(var(--bs-gutter-x) * 0.5);
