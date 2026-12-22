@@ -92,6 +92,9 @@ html[data-theme="dark"] {
   .skill-group,
   .porto-card,
   .about-fact-card,
+  .case-study-card,
+  .case-study-browser,
+  .hire-stat,
   .github-panel,
   .github-stat-card,
   .github-repo-card,
@@ -123,13 +126,33 @@ html[data-theme="dark"] {
     border-color: $dark-border;
   }
 
+  .case-study-browser-bar {
+    background-color: $dark-surface;
+    border-bottom-color: $dark-border;
+  }
+
+  .gen-rail {
+    background: $dark-surface;
+    border-color: $dark-border;
+  }
+
+  .gen-content-foot {
+    border-top-color: $dark-border;
+  }
+
   // Chips, tags & muted pills
   .skill-chip,
   .porto-card-tag,
   .project-modal-tag,
   .porto-nav-count,
   .porto-card-image,
-  .project-modal-image-main {
+  .project-modal-image-main,
+  .case-study-stack-item,
+  .exp-stack-item,
+  .engineering-journey-skill,
+  .gen-rail-num,
+  .hero-skills li,
+  .about-highlights li {
     background: $dark-surface;
     border-color: $dark-border;
     color: $dark-text-muted;
@@ -197,7 +220,15 @@ html[data-theme="dark"] {
   .github-activity-text,
   .github-activity-time,
   .hero-bio,
-  .text-muted {
+  .case-study-desc,
+  .hire-stat-label,
+  .porto-card-period,
+  .exp-focus,
+  .gen-rail-sub,
+  .gen-header-count,
+  .jamstack-architecture-separator,
+  .text-muted,
+  .text-body-secondary {
     color: $dark-text-muted !important;
   }
 
@@ -216,8 +247,55 @@ html[data-theme="dark"] {
   .github-repo-name,
   .page-speed-metric-value,
   .hero-title,
-  .jamstack-architecture-title {
+  .jamstack-architecture-title,
+  .section-title,
+  .card-title,
+  .case-study-heading,
+  .case-study-title,
+  .case-study-card-title,
+  .engineering-journey-title,
+  .gen-header-title,
+  .github-contributions-title,
+  .recommendation-title,
+  .resume-modal-title,
+  .storybook-cover-title {
     color: $dark-heading;
+  }
+
+  .hero-tagline span,
+  .hero-bio strong,
+  .about-lead strong {
+    color: $dark-heading;
+  }
+
+  // Accent text needs the brighter dark-mode red for contrast
+  .section-eyebrow,
+  .hero-cursor,
+  .hero-tagline,
+  .about-role,
+  .case-study-role,
+  .case-study-card-label,
+  .service-card-cta,
+  .side-project-link,
+  .skill-group-count,
+  .hire-stat-value,
+  .exp-period,
+  .about-fact-label,
+  .porto-card-role {
+    color: $dark-primary;
+  }
+
+  .exp-period {
+    background: rgba(229, 56, 59, 0.14);
+  }
+
+  .exp-item--education .exp-period {
+    background: $dark-surface;
+    color: $dark-text-muted;
+  }
+
+  .gen-rail-step.is-active .gen-rail-label {
+    color: $dark-primary;
   }
 
   // Forms (contact, generator, etc.)
