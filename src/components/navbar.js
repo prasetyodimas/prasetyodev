@@ -72,21 +72,24 @@ const Navbar = props => {
         <a className="navbar-brand" href="/" onClick={closeMenu}>
           {props.title}
         </a>
-        <button
-          ref={togglerRef}
-          className={`navbar-toggler ${isOpen ? "is-open" : ""}`}
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls="site-mobile-menu"
-          aria-label={isOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setIsOpen(open => !open)}
-        >
-          <span className="navbar-toggler-icon" aria-hidden="true">
-            <span className="navbar-toggler-icon-line" />
-            <span className="navbar-toggler-icon-line" />
-            <span className="navbar-toggler-icon-line" />
-          </span>
-        </button>
+        <div className="navbar-actions">
+          <button
+            ref={togglerRef}
+            className={`navbar-toggler ${isOpen ? "is-open" : ""}`}
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls="site-mobile-menu"
+            aria-label={isOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setIsOpen(open => !open)}
+          >
+            <span className="navbar-toggler-icon" aria-hidden="true">
+              <span className="navbar-toggler-icon-line" />
+              <span className="navbar-toggler-icon-line" />
+              <span className="navbar-toggler-icon-line" />
+            </span>
+          </button>
+          <ThemeToggle />
+        </div>
 
         <div
           id="site-mobile-menu"
@@ -171,8 +174,6 @@ const Navbar = props => {
             )}
           </ul>
         </div>
-
-        <ThemeToggle />
       </div>
 
       {showResume && resume && (
