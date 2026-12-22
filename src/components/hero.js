@@ -1,5 +1,4 @@
 import React, { useState } from "react"
-import Typewriter from "typewriter-effect"
 import { StaticImage } from "gatsby-plugin-image"
 import { useStaticQuery, graphql } from "gatsby"
 import Buttons from "../components/buttons"
@@ -34,15 +33,10 @@ const Hero = () => {
           </span>
 
           <h1 className="hero-title">
-            <Typewriter
-              onInit={typewriter => {
-                typewriter
-                  .typeString(`Software Engineer`)
-                  .pauseFor(1200)
-                  .start()
-              }}
-            />
-            <span className="hero-cursor" aria-hidden="true">_</span>
+            <span className="hero-title-text">Software Engineer</span>
+            <span className="hero-cursor" aria-hidden="true">
+              _
+            </span>
           </h1>
 
           <p className="hero-tagline">
@@ -53,8 +47,8 @@ const Hero = () => {
           <p className="hero-bio">
             Frontend-focused <strong>Software Engineer</strong> with{" "}
             <strong>8+ years</strong> of experience building scalable web
-            applications across <strong>fintech, banking, SaaS, and startup</strong>{" "}
-            environments.
+            applications across{" "}
+            <strong>fintech, banking, SaaS, and startup</strong> environments.
           </p>
 
           <ul className="hero-skills">
@@ -68,7 +62,10 @@ const Hero = () => {
           </ul>
 
           <div className="hero-actions">
-            <Buttons propClass="btn-bloby" propRedirect="/portofolio">
+            <Buttons
+              propClass="btn-bloby btn-bloby--primary"
+              propRedirect="/portofolio"
+            >
               View My Work
             </Buttons>
             {resume && (
@@ -80,12 +77,13 @@ const Hero = () => {
                 Download CV
               </button>
             )}
-            <a className="btn-download-cv" href="#get-in-touch">
+            <a
+              className="btn-download-cv btn-download-cv--ghost"
+              href="#get-in-touch"
+            >
               Hire Me
             </a>
           </div>
-
-
 
           <div className="hero-divider" />
 

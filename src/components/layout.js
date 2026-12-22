@@ -1,47 +1,15 @@
 import React, { Fragment } from "react"
 import Footer from "../components/footer"
 import Navbar from "./navbar"
-import Typewriter from "typewriter-effect"
 
 const Layout = ({ location, title, children }) => {
   const rootPath = `${__PATH_PREFIX__}/`
   const isRootPath = location.pathname === rootPath
-  let header
-
-  if (isRootPath) {
-    header = (
-      <div className="main-heading header-app">
-        <Typewriter
-          onInit={typewriter => {
-            typewriter
-              .typeString(`{${title}}`)
-              .pauseFor(1000)
-              .deleteAll()
-              .typeString(`{ Dimas Prasetyo }`)
-              .pauseFor(1000)
-              .deleteAll()
-              .typeString("Welcome cheers :)")
-              .pauseFor(2000)
-              .deleteAll()
-              .typeString(`{ Dimas Prasetyo }`)
-              .start()
-          }}
-        />
-      </div>
-    )
-  } else {
-    header = (
-      <Typewriter
-        onInit={typewriter => {
-          typewriter.typeString(`${title}`).pauseFor(2000).start()
-        }}
-      />
-    )
-  }
+  const brand = isRootPath ? "{ Dimas Prasetyo }" : title
 
   return (
     <Fragment>
-      <Navbar title={header} />
+      <Navbar title={brand} />
       <div className="global-wrapper" data-is-root-path={isRootPath}>
         <main className="container">{children}</main>
         <Footer />

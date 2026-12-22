@@ -146,7 +146,7 @@
 }
 
 .case-study-stack-item {
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: $fontWeight-bold;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -226,17 +226,6 @@
   @media screen and (max-width: 600px) {
     padding: 1.25rem;
   }
-}
-
-.case-study-card-label {
-  position: absolute;
-  top: 0.75rem;
-  right: 1rem;
-  font-size: 0.625rem;
-  font-weight: $fontWeight-bold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: $color-primary;
 }
 
 .case-study-card-title {

@@ -19,7 +19,11 @@ const initialFields = {
 }
 
 const steps = [
-  { id: 0, label: "Job Posting", hint: "Paste the lowongan kerja or company overview" },
+  {
+    id: 0,
+    label: "Job Posting",
+    hint: "Paste the lowongan kerja or company overview",
+  },
   { id: 1, label: "Recipient", hint: "Who this letter is addressed to" },
   { id: 2, label: "Letter Body", hint: "The three core paragraphs" },
   { id: 3, label: "Sign-off & Copy", hint: "Closing and your name" },
@@ -105,7 +109,7 @@ const Generator = ({ location }) => {
               <textarea
                 id="job_posting"
                 className="form-control"
-                rows="14"
+                rows="10"
                 style={{ width: "100%" }}
                 placeholder="Paste lowongan kerja or company overview here..."
                 onChange={handleChange("jobPosting")}
@@ -119,7 +123,10 @@ const Generator = ({ location }) => {
             >
               Generate Cover Letter
             </button>
-            <p className="text-body-secondary mt-3 mb-0" style={{ fontSize: "0.85rem" }}>
+            <p
+              className="text-body-secondary mt-3 mb-0"
+              style={{ fontSize: "0.85rem" }}
+            >
               Detection runs locally in your browser — nothing is uploaded.
             </p>
           </>
@@ -261,7 +268,10 @@ const Generator = ({ location }) => {
             >
               {copied ? "Copied!" : "Copy Cover Letter"}
             </button>
-            <p className="text-body-secondary mt-3 mb-0" style={{ fontSize: "0.85rem" }}>
+            <p
+              className="text-body-secondary mt-3 mb-0"
+              style={{ fontSize: "0.85rem" }}
+            >
               Copies the full letter from the preview as plain text.
             </p>
           </>
@@ -273,7 +283,7 @@ const Generator = ({ location }) => {
 
   return (
     <Layout location={location} title={`Generator Cover Letter`}>
-      <BlockElement className="row mt-5 mb-5" component="div">
+      <BlockElement className="row mt-3 mt-lg-5 mb-5" component="div">
         {detected && (
           <div className="col-12">
             <div className="alert alert-info" role="alert">
