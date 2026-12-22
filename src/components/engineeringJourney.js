@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
 import HTMLFlipBook from "react-pageflip"
-import { StaticImage } from "gatsby-plugin-image"
 import BlockElement from "../components/blockElement"
 
 const journeys = [
@@ -106,6 +105,7 @@ const totalPages = sortedJourneys.length + 2
 const EngineeringJourney = () => {
   const bookRef = useRef(null)
   const wrapRef = useRef(null)
+  const stageRef = useRef(null)
   const [mounted, setMounted] = useState(false)
   const [currentPage, setCurrentPage] = useState(0)
   const [bookSize, setBookSize] = useState({
@@ -156,6 +156,48 @@ const EngineeringJourney = () => {
     return () => observer.disconnect()
   }, [mounted])
 
+  useEffect(() => {
+    if (!mounted || !stageRef.current) return undefined
+
+    const stage = stageRef.current
+    const desktopMedia = window.matchMedia("(min-width: 992px)")
+    const finePointerMedia = window.matchMedia("(pointer: fine)")
+    const reducedMotionMedia = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    )
+
+    const resetTilt = () => {
+      stage.style.setProperty("--book-tilt-x", "0deg")
+      stage.style.setProperty("--book-tilt-y", "0deg")
+      stage.style.setProperty("--book-lift", "0px")
+    }
+
+    const handleMouseMove = event => {
+      if (
+        !desktopMedia.matches ||
+        !finePointerMedia.matches ||
+        reducedMotionMedia.matches
+      ) {
+        return
+      }
+
+      const rect = stage.getBoundingClientRect()
+      const x = (event.clientX - rect.left) / rect.width - 0.5
+      const y = (event.clientY - rect.top) / rect.height - 0.5
+
+      stage.style.setProperty("--book-tilt-x", `${(-y * 7).toFixed(2)}deg`)
+      stage.style.setProperty("--book-tilt-y", `${(x * 9).toFixed(2)}deg`)
+      stage.style.setProperty("--book-lift", "-6px")
+    }
+
+    stage.addEventListener("mousemove", handleMouseMove)
+    stage.addEventListener("mouseleave", resetTilt)
+    return () => {
+      stage.removeEventListener("mousemove", handleMouseMove)
+      stage.removeEventListener("mouseleave", resetTilt)
+    }
+  }, [mounted])
+
   const flipPrev = () => bookRef.current?.pageFlip()?.flipPrev()
   const flipNext = () => bookRef.current?.pageFlip()?.flipNext()
 
@@ -182,7 +224,7 @@ const EngineeringJourney = () => {
             >
               ‹
             </button>
-            <div className="storybook-stage">
+            <div className="storybook-stage" ref={stageRef}>
               <HTMLFlipBook
                 key={bookSize.portrait ? "portrait" : "landscape"}
                 ref={bookRef}
@@ -208,18 +250,67 @@ const EngineeringJourney = () => {
                 <div className="storybook-page storybook-cover">
                   <div className="storybook-cover-inner">
                     <div className="storybook-cover-frame">
-                      <StaticImage
-                        src="../assets/icons/brands/brand.png"
-                        alt="Prasetyo Dimas"
-                        className="storybook-brand"
-                        width={272}
-                        imgStyle={{ borderRadius: 16 }}
-                        placeholder="none"
-                        objectFit="contain"
+                      <span
+                        className="storybook-cover-corner storybook-cover-corner--tl"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="storybook-cover-corner storybook-cover-corner--tr"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="storybook-cover-corner storybook-cover-corner--bl"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="storybook-cover-corner storybook-cover-corner--br"
+                        aria-hidden="true"
                       />
                       <span className="storybook-cover-eyebrow">
                         A Career Storybook
                       </span>
+                      <div
+                        className="storybook-grimoire-seal"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          className="storybook-grimoire-svg"
+                          viewBox="0 0 160 160"
+                          focusable="false"
+                        >
+                          <circle
+                            className="storybook-grimoire-orbit storybook-grimoire-orbit--outer"
+                            cx="80"
+                            cy="80"
+                            r="66"
+                          />
+                          <circle
+                            className="storybook-grimoire-orbit storybook-grimoire-orbit--inner"
+                            cx="80"
+                            cy="80"
+                            r="52"
+                          />
+                          <path
+                            className="storybook-grimoire-star"
+                            d="M80 28 L110.6 122 L30.6 64 L129.4 64 L49.4 122 Z"
+                          />
+                          <g className="storybook-grimoire-clover">
+                            {[0, 72, 144, 216, 288].map(angle => (
+                              <path
+                                key={angle}
+                                transform={`rotate(${angle} 80 80)`}
+                                d="M80 79 C72 70 64 62 65 50 C66 39 77 38 80 48 C83 38 94 39 95 50 C96 62 88 70 80 79Z"
+                              />
+                            ))}
+                          </g>
+                          <circle
+                            className="storybook-grimoire-core"
+                            cx="80"
+                            cy="80"
+                            r="7"
+                          />
+                        </svg>
+                      </div>
                       <h3 className="storybook-cover-title">
                         Engineering Journey
                       </h3>
