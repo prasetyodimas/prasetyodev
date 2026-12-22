@@ -2,6 +2,15 @@
   display: block;
   padding-left: 15px;
   padding-right: 15px;
+
+  &.row {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  &.section-surface {
+    padding: clamp(1.75rem, 3vw, 2.5rem) 1rem;
+  }
   .heading-porto {
     @media screen and (max-width: 600px) {
       font-size: $fontSize-3;
@@ -31,10 +40,10 @@
   flex: 1;
   background-color: $white;
   border: 1px solid $gray-200;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(15, 15, 15, 0.05);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.045);
   transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
 
   &:hover,
@@ -97,7 +106,7 @@
 }
 
 .porto-card-body {
-  padding: 1.5rem;
+  padding: 1.25rem;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -155,7 +164,7 @@
 }
 
 .porto-card-tag {
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: $fontWeight-bold;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -232,8 +241,8 @@
   top: 0.75rem;
   right: 0.75rem;
   z-index: 10;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -294,8 +303,8 @@
 }
 
 .project-modal-thumb {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,6 +475,16 @@
   }
 }
 
+@media screen and (max-width: 600px) {
+  .porto-card-body {
+    padding: 1rem;
+  }
+
+  .porto-card-image .gatsby-image-wrapper {
+    max-height: 200px;
+  }
+}
+
 .side-projects-anchor {
   position: relative;
   top: -80px;
@@ -493,5 +512,6 @@
 
 .porto-brand-logo {
   display: block;
-  margin: 0 auto 1rem;
+  width: clamp(68px, 18vw, 88px);
+  margin: 0 auto 1.25rem;
 }

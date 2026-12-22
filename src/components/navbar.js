@@ -4,8 +4,7 @@ import ThemeToggle from "./themeToggle"
 import ResumeModal from "./resumeModal"
 
 const Navbar = props => {
-  const [navbarState, setNavbarState] = useState("d-none")
-  const [isActive, setIsActive] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [showResume, setShowResume] = useState(false)
 
   const data = useStaticQuery(graphql`
@@ -21,41 +20,48 @@ const Navbar = props => {
     }
   `)
 
-  const handleToggle = () => {
-    setIsActive(!isActive)
-    const menuClassActive = !isActive ? "d-block" : "d-none"
-    setNavbarState(menuClassActive)
-  }
-
+  const closeMenu = () => setIsOpen(false)
   const resume = data.allFile.edges[0]?.node
 
   return (
     <nav className="navbar navbar-expand-lg" aria-label="Navbar site">
       <div className="container">
-        <a className="navbar-brand" href="/">
+        <a className="navbar-brand" href="/" onClick={closeMenu}>
           {props.title}
         </a>
         <button
-          className="navbar-toggler collapsed"
+          className={`navbar-toggler ${isOpen ? "" : "collapsed"}`}
           type="button"
-          aria-expanded="false"
+          aria-expanded={isOpen}
           aria-label="Toggle navigation"
-          onClick={() => handleToggle()}
+          onClick={() => setIsOpen(open => !open)}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
         <div
-          className={`navbar-collapse justify-content-md-end ${navbarState}`}
+          className={`navbar-collapse justify-content-md-end ${
+            isOpen ? "is-open" : ""
+          }`}
         >
           <ul className="navbar-nav mb-2 mb-lg-0">
             <li className="nav-item">
-              <Link className="nav-link" activeClassName="active" to="/">
+              <Link
+                className="nav-link"
+                activeClassName="active"
+                to="/"
+                onClick={closeMenu}
+              >
                 Home
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" activeClassName="active" to="/about">
+              <Link
+                className="nav-link"
+                activeClassName="active"
+                to="/about"
+                onClick={closeMenu}
+              >
                 About
               </Link>
             </li>
@@ -64,17 +70,27 @@ const Navbar = props => {
                 className="nav-link"
                 activeClassName="active"
                 to="/portofolio"
+                onClick={closeMenu}
               >
                 Portofolio
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" activeClassName="active" to="/blog">
+              <Link
+                className="nav-link"
+                activeClassName="active"
+                to="/blog"
+                onClick={closeMenu}
+              >
                 Blog
               </Link>
             </li>
             <li className="nav-item">
-              <a className="nav-link" href="/#github-activity">
+              <a
+                className="nav-link"
+                href="/#github-activity"
+                onClick={closeMenu}
+              >
                 GitHub
               </a>
             </li>
@@ -83,6 +99,7 @@ const Navbar = props => {
                 className="nav-link"
                 activeClassName="active"
                 to="/generator"
+                onClick={closeMenu}
               >
                 Cover Letter
               </Link>
@@ -92,7 +109,10 @@ const Navbar = props => {
                 <button
                   type="button"
                   className="nav-link nav-resume cursor-pointer"
-                  onClick={() => setShowResume(true)}
+                  onClick={() => {
+                    closeMenu()
+                    setShowResume(true)
+                  }}
                 >
                   Resume
                 </button>

@@ -9,7 +9,7 @@ const PortfolioIntro = () => {
           src="../../assets/icons/brands/brand.png"
           alt="Prasetyo Dimas"
           className="porto-brand-logo"
-          width={272}
+          width={120}
           imgStyle={{ borderRadius: "50%" }}
           placeholder="none"
           objectFit="contain"

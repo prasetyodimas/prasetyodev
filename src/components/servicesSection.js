@@ -45,7 +45,11 @@ const ServicesSection = () => {
       <p className="lead text-center text-body-secondary mb-5">
         Practical web work for small teams &amp; businesses.
       </p>
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <div
+        className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mobile-card-carousel"
+        tabIndex={0}
+        aria-label="Services carousel"
+      >
         {services.map((service, index) => (
           <div className="col" key={`service-${index}`}>
             <div className="service-card h-100">

@@ -3,20 +3,26 @@
 // DARK MODE
 // Applied when <html data-theme="dark"> is set (see gatsby-ssr.js + themeToggle).
 
-$dark-bg: #000000;
-$dark-surface: #0a0a0a;
-$dark-surface-raised: #141414;
+$dark-bg: #080a0d;
+$dark-surface: #0f1318;
+$dark-surface-raised: #151a21;
 $dark-border: rgba(255, 255, 255, 0.09);
 $dark-text: #e6e8eb;
 $dark-heading: #f2f4f7;
 $dark-text-muted: #9aa3b2;
 $dark-primary: #e5383b;
+$dark-primary-fill: #c91824;
+$dark-primary-bright: #ff6b70;
 
 html[data-theme="dark"] {
   color-scheme: dark;
 
   body {
     background-color: $dark-bg;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 36px 36px;
     color: $dark-text;
   }
 
@@ -76,13 +82,20 @@ html[data-theme="dark"] {
       }
     }
 
-    ul.navbar-nav li.nav-item a.nav-link {
+    ul.navbar-nav li.nav-item a.nav-link,
+    ul.navbar-nav li.nav-item button.nav-link {
       color: $dark-text;
 
       &:hover,
       &.active {
-        color: $dark-primary;
+        color: $dark-primary-bright;
         background-color: rgba(229, 56, 59, 0.12);
+      }
+
+      &.nav-resume,
+      &.nav-resume:hover {
+        color: $white;
+        background: linear-gradient(120deg, $dark-primary-fill 40%, #050607);
       }
     }
   }
@@ -111,8 +124,9 @@ html[data-theme="dark"] {
   }
 
   .section-surface {
-    background-color: rgba(23, 26, 33, 0.85);
+    background-color: rgba(15, 19, 24, 0.94);
     border-color: $dark-border;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
   }
 
   .jamstack-architecture-logos,
@@ -138,6 +152,30 @@ html[data-theme="dark"] {
 
   .gen-content-foot {
     border-top-color: $dark-border;
+  }
+
+  .gen-wizard {
+    .form-control {
+      background-color: $dark-surface-raised;
+      border-color: $dark-border;
+      color: $dark-text;
+
+      &::placeholder {
+        color: $dark-text-muted;
+      }
+    }
+
+    .btn-outline-secondary {
+      border-color: $dark-border;
+      color: $dark-text;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .gen-rail-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: $dark-border;
+    }
   }
 
   // Chips, tags & muted pills
@@ -177,6 +215,18 @@ html[data-theme="dark"] {
     border-color: $dark-border;
     color: $dark-primary;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .btn-bloby--primary {
+    color: $white;
+    background: linear-gradient(120deg, $dark-primary-fill 40%, #050607);
+    border-color: transparent;
+  }
+
+  .btn-download-cv--ghost {
+    color: $dark-primary;
+    background: rgba(229, 56, 59, 0.1);
+    border-color: rgba(229, 56, 59, 0.24);
   }
 
   // Hero
@@ -576,8 +626,8 @@ html[data-theme="dark"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   margin-left: 0.5rem;
   padding: 0;
   color: $color-text;

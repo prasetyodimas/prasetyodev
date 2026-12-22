@@ -33,6 +33,10 @@ $porto-nav-top: 70px;
   overflow-x: auto;
   scrollbar-width: none;
 
+  @media screen and (max-width: 600px) {
+    justify-content: flex-start;
+  }
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -47,7 +51,8 @@ $porto-nav-top: 70px;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 1.25rem;
+  min-height: 40px;
+  padding: 0.55rem 1.1rem;
   border-radius: 999px;
   font-size: $fontSize-0;
   font-weight: $fontWeight-bold;
@@ -77,7 +82,7 @@ $porto-nav-top: 70px;
   height: 1.35rem;
   padding: 0 0.35rem;
   border-radius: 999px;
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: $fontWeight-bold;
   color: $color-text-light;
   background: $gray-100;
@@ -97,7 +102,8 @@ $porto-nav-top: 70px;
   scroll-margin-top: $porto-nav-top + 80px;
 
   @media screen and (max-width: 600px) {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
+    scroll-margin-top: $porto-nav-top + 40px;
   }
 }
 

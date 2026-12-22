@@ -6,7 +6,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 2rem;
+  min-height: 44px;
+  padding: 0.8rem 1.6rem;
   font-size: $fontSize-0;
   font-weight: $fontWeight-bold;
   text-transform: uppercase;
@@ -44,11 +45,19 @@
   }
 }
 
+.btn-bloby--primary {
+  color: $white;
+  background: linear-gradient(120deg, $color-primary 40%, $black);
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgba(157, 2, 8, 0.24);
+}
+
 .btn-download-cv {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 2rem;
+  min-height: 44px;
+  padding: 0.8rem 1.6rem;
   font-size: $fontSize-0;
   font-weight: $fontWeight-bold;
   text-transform: uppercase;
@@ -76,5 +85,18 @@
 
   span[class^="btn-bloby"] {
     display: none;
+  }
+}
+
+.btn-download-cv--ghost {
+  color: $color-primary;
+  background: rgba(157, 2, 8, 0.06);
+  border: 1px solid rgba(157, 2, 8, 0.2);
+  box-shadow: none;
+
+  &:hover {
+    color: $white;
+    background: linear-gradient(120deg, $color-primary 40%, $black);
+    border-color: transparent;
   }
 }
