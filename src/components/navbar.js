@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useCallback, useEffect, useState } from "react"
 import { useStaticQuery, graphql, Link } from "gatsby"
 import ThemeToggle from "./themeToggle"
 import ResumeModal from "./resumeModal"
@@ -20,30 +20,68 @@ const Navbar = props => {
     }
   `)
 
-  const closeMenu = () => setIsOpen(false)
+  const closeMenu = useCallback(() => setIsOpen(false), [])
   const resume = data.allFile.edges[0]?.node
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+
+    const closeOnEscape = event => {
+      if (event.key === "Escape") closeMenu()
+    }
+
+    document.addEventListener("keydown", closeOnEscape)
+    return () => document.removeEventListener("keydown", closeOnEscape)
+  }, [isOpen, closeMenu])
+
+  useEffect(() => {
+    const desktopMedia = window.matchMedia("(min-width: 992px)")
+    const closeOnDesktop = () => {
+      if (desktopMedia.matches) closeMenu()
+    }
+
+    closeOnDesktop()
+    desktopMedia.addEventListener("change", closeOnDesktop)
+    return () => desktopMedia.removeEventListener("change", closeOnDesktop)
+  }, [closeMenu])
 
   return (
     <nav className="navbar navbar-expand-lg" aria-label="Navbar site">
+      {isOpen && (
+        <button
+          type="button"
+          className="navbar-menu-backdrop"
+          aria-label="Close navigation menu"
+          tabIndex={-1}
+          onClick={closeMenu}
+        />
+      )}
       <div className="container">
         <a className="navbar-brand" href="/" onClick={closeMenu}>
           {props.title}
         </a>
         <button
-          className={`navbar-toggler ${isOpen ? "" : "collapsed"}`}
+          className={`navbar-toggler ${isOpen ? "is-open" : ""}`}
           type="button"
           aria-expanded={isOpen}
-          aria-label="Toggle navigation"
+          aria-controls="site-mobile-menu"
+          aria-label={isOpen ? "Close navigation" : "Open navigation"}
           onClick={() => setIsOpen(open => !open)}
         >
-          <span className="navbar-toggler-icon"></span>
+          <span className="navbar-toggler-icon" aria-hidden="true">
+            <span className="navbar-toggler-icon-line" />
+            <span className="navbar-toggler-icon-line" />
+            <span className="navbar-toggler-icon-line" />
+          </span>
         </button>
 
         <div
+          id="site-mobile-menu"
           className={`navbar-collapse justify-content-md-end ${
             isOpen ? "is-open" : ""
           }`}
         >
+          <span className="navbar-menu-label">Menu</span>
           <ul className="navbar-nav mb-2 mb-lg-0">
             <li className="nav-item">
               <Link
