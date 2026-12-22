@@ -625,6 +625,7 @@ const EngineeringJourney = () => {
                       className="storybook-cover-cta"
                       href="#get-in-touch"
                       data-rail-link=""
+                      tabIndex={currentPage === totalPages - 1 ? 0 : -1}
                     >
                       Get in touch →
                     </a>
