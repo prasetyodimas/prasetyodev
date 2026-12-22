@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
-import HTMLFlipBook from "react-pageflip"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import BlockElement from "../components/blockElement"
 
 const journeys = [
@@ -102,104 +101,413 @@ const sortedJourneys = [...journeys].sort(
 
 const totalPages = sortedJourneys.length + 2
 
-const EngineeringJourney = () => {
-  const bookRef = useRef(null)
-  const wrapRef = useRef(null)
-  const stageRef = useRef(null)
-  const [mounted, setMounted] = useState(false)
-  const [currentPage, setCurrentPage] = useState(0)
-  const [bookSize, setBookSize] = useState({
-    width: 1680,
-    height: 620,
-    portrait: false,
+/*
+ * Momentum rail interaction adapted from Kokonut UI carousel-cards (MIT).
+ * https://kokonutui.com/docs/cards/carousel-cards
+ */
+const STIFFNESS = 170
+const DAMPING = 26
+const DECELERATION = 0.997
+const DRAG_THRESHOLD = 4
+
+const rubber = (overshoot, size) =>
+  Math.sign(overshoot) *
+  (1 - 1 / ((Math.abs(overshoot) * 0.55) / size + 1)) *
+  size
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
+const maxScroll = scroller => scroller.scrollWidth - scroller.clientWidth
+
+const snapPoints = (scroller, track) => {
+  const max = maxScroll(scroller)
+  return Array.from(track.children, child => {
+    const center = track.offsetLeft + child.offsetLeft + child.offsetWidth / 2
+    return clamp(center - scroller.clientWidth / 2, 0, max)
   })
+}
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+const nearestIndex = (points, position) => {
+  let best = 0
+  for (let index = 1; index < points.length; index++) {
+    if (
+      Math.abs(points[index] - position) < Math.abs(points[best] - position)
+    ) {
+      best = index
+    }
+  }
+  return best
+}
 
-  useEffect(() => {
-    if (!wrapRef.current) return undefined
+const releaseVelocity = (samples, now) => {
+  const first = samples[0]
+  const last = samples[samples.length - 1] || first
+  const elapsed = last.t - first.t
+  if (elapsed <= 0 || now - last.t > 60) return 0
+  return -(last.x - first.x) / elapsed
+}
 
-    const updateSize = () => {
-      const wrapWidth = wrapRef.current?.clientWidth || 0
-      if (!wrapWidth) return
+function useMomentumRail(scrollerRef, trackRef, onIndex) {
+  const state = useRef({
+    mode: "idle",
+    pointerId: -1,
+    startX: 0,
+    startPos: 0,
+    pos: 0,
+    vel: 0,
+    target: 0,
+    samples: [],
+    raf: 0,
+    last: 0,
+    suppressClick: false,
+    caught: false,
+  })
+  const onIndexRef = useRef(onIndex)
+  onIndexRef.current = onIndex
 
-      // Reserve room for the side nav buttons on wider layouts
-      const sideNavSpace = wrapWidth >= 992 ? 116 : 0
-      const available = wrapWidth - sideNavSpace
+  const apply = useCallback(
+    position => {
+      const scroller = scrollerRef.current
+      const track = trackRef.current
+      if (!(scroller && track)) return
 
-      let next
-      if (available >= 760) {
-        // Desktop / large tablet — two-page spread
-        const width = Math.min(620, Math.floor(available / 2))
-        next = { width, height: Math.round(width * 1.4), portrait: false }
-      } else {
-        // Mobile / small tablet — single portrait page
-        const width = Math.max(240, Math.min(available, 340))
-        const ratio = width < 300 ? 1.75 : 1.5
-        next = { width, height: Math.round(width * ratio), portrait: true }
+      const inRange = clamp(position, 0, maxScroll(scroller))
+      scroller.scrollLeft = inRange
+      const overshoot = position - inRange
+      track.style.transform =
+        Math.abs(overshoot) > 0.1
+          ? `translate3d(${(-rubber(overshoot, scroller.clientWidth)).toFixed(
+              2
+            )}px,0,0)`
+          : ""
+    },
+    [scrollerRef, trackRef]
+  )
+
+  const setFree = useCallback(
+    free => {
+      const scroller = scrollerRef.current
+      if (scroller) scroller.dataset.free = String(free)
+    },
+    [scrollerRef]
+  )
+
+  const step = useCallback(
+    now => {
+      const current = state.current
+      const elapsed = Math.min((now - current.last) / 1000, 1 / 30)
+      current.last = now
+      const substep = elapsed / 4
+
+      for (let index = 0; index < 4; index++) {
+        const acceleration =
+          -STIFFNESS * (current.pos - current.target) - DAMPING * current.vel
+        current.vel += acceleration * substep
+        current.pos += current.vel * substep
       }
 
-      setBookSize(prev =>
-        prev.width === next.width &&
-        prev.height === next.height &&
-        prev.portrait === next.portrait
-          ? prev
-          : next
-      )
-    }
-
-    updateSize()
-    const observer = new ResizeObserver(updateSize)
-    observer.observe(wrapRef.current)
-    return () => observer.disconnect()
-  }, [mounted])
-
-  useEffect(() => {
-    if (!mounted || !stageRef.current) return undefined
-
-    const stage = stageRef.current
-    const desktopMedia = window.matchMedia("(min-width: 992px)")
-    const finePointerMedia = window.matchMedia("(pointer: fine)")
-    const reducedMotionMedia = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    )
-
-    const resetTilt = () => {
-      stage.style.setProperty("--book-tilt-x", "0deg")
-      stage.style.setProperty("--book-tilt-y", "0deg")
-      stage.style.setProperty("--book-lift", "0px")
-    }
-
-    const handleMouseMove = event => {
       if (
-        !desktopMedia.matches ||
-        !finePointerMedia.matches ||
-        reducedMotionMedia.matches
+        Math.abs(current.pos - current.target) < 0.5 &&
+        Math.abs(current.vel) < 8
       ) {
+        current.pos = current.target
+        current.vel = 0
+        current.mode = "idle"
+        apply(current.target)
+        setFree(false)
         return
       }
 
-      const rect = stage.getBoundingClientRect()
-      const x = (event.clientX - rect.left) / rect.width - 0.5
-      const y = (event.clientY - rect.top) / rect.height - 0.5
+      apply(current.pos)
+      current.raf = requestAnimationFrame(step)
+    },
+    [apply, setFree]
+  )
 
-      stage.style.setProperty("--book-tilt-x", `${(-y * 7).toFixed(2)}deg`)
-      stage.style.setProperty("--book-tilt-y", `${(x * 9).toFixed(2)}deg`)
-      stage.style.setProperty("--book-lift", "-6px")
+  const springTo = useCallback(
+    (target, velocity) => {
+      const current = state.current
+      const scroller = scrollerRef.current
+      if (!scroller) return
+
+      cancelAnimationFrame(current.raf)
+      if (current.mode === "idle") current.pos = scroller.scrollLeft
+      current.target = target
+      current.vel = velocity
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        current.mode = "idle"
+        current.pos = target
+        apply(target)
+        setFree(false)
+        return
+      }
+
+      current.mode = "spring"
+      setFree(true)
+      current.last = performance.now()
+      current.raf = requestAnimationFrame(step)
+    },
+    [apply, scrollerRef, setFree, step]
+  )
+
+  const goTo = useCallback(
+    index => {
+      const scroller = scrollerRef.current
+      const track = trackRef.current
+      if (!(scroller && track)) return
+
+      const current = state.current
+      const points = snapPoints(scroller, track)
+      const nextIndex = clamp(index, 0, points.length - 1)
+      springTo(points[nextIndex], current.mode === "spring" ? current.vel : 0)
+    },
+    [scrollerRef, springTo, trackRef]
+  )
+
+  const currentIndex = useCallback(() => {
+    const scroller = scrollerRef.current
+    const track = trackRef.current
+    if (!(scroller && track)) return 0
+
+    const current = state.current
+    const position =
+      current.mode === "spring" ? current.target : scroller.scrollLeft
+    return nearestIndex(snapPoints(scroller, track), position)
+  }, [scrollerRef, trackRef])
+
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    const track = trackRef.current
+    if (!(scroller && track)) return undefined
+
+    const current = state.current
+    let scrollRaf = 0
+
+    const onScroll = () => {
+      cancelAnimationFrame(scrollRaf)
+      scrollRaf = requestAnimationFrame(() => {
+        onIndexRef.current(
+          nearestIndex(snapPoints(scroller, track), scroller.scrollLeft)
+        )
+      })
     }
 
-    stage.addEventListener("mousemove", handleMouseMove)
-    stage.addEventListener("mouseleave", resetTilt)
+    const suppressNextClick = () => {
+      current.suppressClick = true
+      setTimeout(() => {
+        current.suppressClick = false
+      }, 0)
+    }
+
+    const onPointerDown = event => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return
+      if (event.target.closest("button:not([data-rail-link])")) return
+
+      cancelAnimationFrame(current.raf)
+      current.caught = current.mode === "spring"
+      current.pos = current.caught ? current.pos : scroller.scrollLeft
+      current.mode = "pressing"
+      current.pointerId = event.pointerId
+      current.startX = event.clientX
+      current.startPos = current.pos
+      current.samples = [{ t: event.timeStamp, x: event.clientX }]
+    }
+
+    const onPointerMove = event => {
+      if (event.pointerId !== current.pointerId) return
+
+      const deltaX = event.clientX - current.startX
+      if (current.mode === "pressing" && Math.abs(deltaX) > DRAG_THRESHOLD) {
+        current.mode = "dragging"
+        scroller.setPointerCapture(event.pointerId)
+        scroller.dataset.dragging = "true"
+        setFree(true)
+      }
+      if (current.mode !== "dragging") return
+
+      current.pos = current.startPos - deltaX
+      apply(current.pos)
+      current.samples.push({ t: event.timeStamp, x: event.clientX })
+      while (
+        current.samples.length > 2 &&
+        event.timeStamp - current.samples[0].t > 100
+      ) {
+        current.samples.shift()
+      }
+    }
+
+    const onRelease = event => {
+      if (event.pointerId !== current.pointerId) return
+
+      current.pointerId = -1
+      if (current.mode !== "dragging") {
+        if (current.caught) {
+          suppressNextClick()
+          const points = snapPoints(scroller, track)
+          springTo(points[nearestIndex(points, current.pos)], 0)
+          return
+        }
+        current.mode = "idle"
+        setFree(false)
+        return
+      }
+
+      scroller.dataset.dragging = "false"
+      suppressNextClick()
+      const velocity = releaseVelocity(current.samples, event.timeStamp)
+      const projected =
+        current.pos + (velocity * DECELERATION) / (1 - DECELERATION)
+      const points = snapPoints(scroller, track)
+      springTo(points[nearestIndex(points, projected)], velocity * 1000)
+    }
+
+    const onClickCapture = event => {
+      if (!current.suppressClick) return
+      event.preventDefault()
+      event.stopPropagation()
+      current.suppressClick = false
+    }
+
+    const onNativeInput = () => {
+      if (current.mode !== "spring") return
+      cancelAnimationFrame(current.raf)
+      current.mode = "idle"
+      apply(clamp(current.pos, 0, maxScroll(scroller)))
+      setFree(false)
+    }
+
+    const onKeyDown = event => {
+      if (event.target !== scroller) return
+
+      const lastIndex = track.children.length - 1
+      const index = nearestIndex(
+        snapPoints(scroller, track),
+        current.mode === "spring" ? current.target : scroller.scrollLeft
+      )
+      let next = -1
+
+      switch (event.key) {
+        case "ArrowLeft":
+          next = index - 1
+          break
+        case "ArrowRight":
+          next = index + 1
+          break
+        case "Home":
+          next = 0
+          break
+        case "End":
+          next = lastIndex
+          break
+        default:
+          return
+      }
+
+      event.preventDefault()
+      goTo(next)
+    }
+
+    scroller.addEventListener("keydown", onKeyDown)
+    scroller.addEventListener("scroll", onScroll, { passive: true })
+    scroller.addEventListener("pointerdown", onPointerDown)
+    scroller.addEventListener("pointermove", onPointerMove)
+    scroller.addEventListener("pointerup", onRelease)
+    scroller.addEventListener("pointercancel", onRelease)
+    scroller.addEventListener("lostpointercapture", onRelease)
+    scroller.addEventListener("click", onClickCapture, true)
+    scroller.addEventListener("wheel", onNativeInput, { passive: true })
+    scroller.addEventListener("touchstart", onNativeInput, { passive: true })
+
     return () => {
-      stage.removeEventListener("mousemove", handleMouseMove)
-      stage.removeEventListener("mouseleave", resetTilt)
+      cancelAnimationFrame(scrollRaf)
+      cancelAnimationFrame(current.raf)
+      scroller.removeEventListener("keydown", onKeyDown)
+      scroller.removeEventListener("scroll", onScroll)
+      scroller.removeEventListener("pointerdown", onPointerDown)
+      scroller.removeEventListener("pointermove", onPointerMove)
+      scroller.removeEventListener("pointerup", onRelease)
+      scroller.removeEventListener("pointercancel", onRelease)
+      scroller.removeEventListener("lostpointercapture", onRelease)
+      scroller.removeEventListener("click", onClickCapture, true)
+      scroller.removeEventListener("wheel", onNativeInput)
+      scroller.removeEventListener("touchstart", onNativeInput)
     }
-  }, [mounted])
+  }, [apply, goTo, scrollerRef, setFree, springTo, trackRef])
 
-  const flipPrev = () => bookRef.current?.pageFlip()?.flipPrev()
-  const flipNext = () => bookRef.current?.pageFlip()?.flipNext()
+  return { goTo, currentIndex }
+}
+
+const GrimoireSeal = () => (
+  <div className="storybook-grimoire-seal" aria-hidden="true">
+    <svg
+      className="storybook-grimoire-svg"
+      viewBox="0 0 160 160"
+      focusable="false"
+    >
+      <circle
+        className="storybook-grimoire-orbit storybook-grimoire-orbit--outer"
+        cx="80"
+        cy="80"
+        r="66"
+      />
+      <circle
+        className="storybook-grimoire-orbit storybook-grimoire-orbit--inner"
+        cx="80"
+        cy="80"
+        r="52"
+      />
+      <path
+        className="storybook-grimoire-star"
+        d="M80 28 L110.6 122 L30.6 64 L129.4 64 L49.4 122 Z"
+      />
+      <g className="storybook-grimoire-clover">
+        {[0, 72, 144, 216, 288].map(angle => (
+          <path
+            key={angle}
+            transform={`rotate(${angle} 80 80)`}
+            d="M80 79 C72 70 64 62 65 50 C66 39 77 38 80 48 C83 38 94 39 95 50 C96 62 88 70 80 79Z"
+          />
+        ))}
+      </g>
+      <circle className="storybook-grimoire-core" cx="80" cy="80" r="7" />
+    </svg>
+  </div>
+)
+
+const CoverCorners = () => (
+  <>
+    <span
+      className="storybook-cover-corner storybook-cover-corner--tl"
+      aria-hidden="true"
+    />
+    <span
+      className="storybook-cover-corner storybook-cover-corner--tr"
+      aria-hidden="true"
+    />
+    <span
+      className="storybook-cover-corner storybook-cover-corner--bl"
+      aria-hidden="true"
+    />
+    <span
+      className="storybook-cover-corner storybook-cover-corner--br"
+      aria-hidden="true"
+    />
+  </>
+)
+
+const EngineeringJourney = () => {
+  const scrollerRef = useRef(null)
+  const trackRef = useRef(null)
+  const [currentPage, setCurrentPage] = useState(0)
+  const { goTo, currentIndex } = useMomentumRail(
+    scrollerRef,
+    trackRef,
+    setCurrentPage
+  )
+
+  const goPrev = () => goTo(currentIndex() - 1)
+  const goNext = () => goTo(currentIndex() + 1)
 
   return (
     <BlockElement
@@ -209,212 +517,130 @@ const EngineeringJourney = () => {
       <span className="section-eyebrow">Career</span>
       <h4 className="text-center mt-0 mb-3">Engineering Journey</h4>
       <p className="lead text-center text-body-secondary mb-4">
-        My career as a storybook — flip the pages to travel through the years.
+        My career as a storybook — drag or use the arrows to travel through the
+        years.
       </p>
 
-      <div className="storybook-wrap" ref={wrapRef}>
-        {mounted ? (
-          <>
-            <button
-              type="button"
-              className="storybook-nav storybook-nav-prev"
-              onClick={flipPrev}
-              disabled={currentPage === 0}
-              aria-label="Previous page"
+      <div className="journey-rail">
+        <div
+          className="journey-rail-viewport"
+          ref={scrollerRef}
+          tabIndex={0}
+          aria-label="Engineering journey carousel, use arrow keys to move"
+        >
+          <ul className="journey-rail-track" ref={trackRef}>
+            <li
+              className="journey-card journey-card--cover"
+              data-active={currentPage === 0}
             >
-              ‹
-            </button>
-            <div className="storybook-stage" ref={stageRef}>
-              <HTMLFlipBook
-                key={bookSize.portrait ? "portrait" : "landscape"}
-                ref={bookRef}
-                width={bookSize.width}
-                height={bookSize.height}
-                size="stretch"
-                minWidth={bookSize.portrait ? 240 : 460}
-                maxWidth={bookSize.width}
-                minHeight={360}
-                maxHeight={bookSize.height}
-                showCover
-                usePortrait={bookSize.portrait}
-                startPage={currentPage}
-                mobileScrollSupport={true}
-                className={`storybook ${
-                  bookSize.portrait
-                    ? "storybook--portrait"
-                    : "storybook--landscape"
-                }`}
-                style={{ "--storybook-page-width": `${bookSize.width}px` }}
-                onFlip={e => setCurrentPage(e.data)}
+              <div className="journey-card-surface storybook-cover">
+                <div className="storybook-cover-inner">
+                  <div className="storybook-cover-frame">
+                    <CoverCorners />
+                    <span className="storybook-cover-eyebrow">
+                      A Career Storybook
+                    </span>
+                    <GrimoireSeal />
+                    <h3 className="storybook-cover-title">
+                      Engineering Journey
+                    </h3>
+                    <span className="storybook-cover-divider" />
+                    <p className="storybook-cover-sub">2018 — Present</p>
+                  </div>
+                  <span className="storybook-cover-hint">Drag to begin →</span>
+                </div>
+              </div>
+            </li>
+
+            {sortedJourneys.map((journey, index) => (
+              <li
+                className="journey-card journey-card--page"
+                data-active={currentPage === index + 1}
+                key={`page-${journey.year}`}
               >
-                <div className="storybook-page storybook-cover">
-                  <div className="storybook-cover-inner">
-                    <div className="storybook-cover-frame">
-                      <span
-                        className="storybook-cover-corner storybook-cover-corner--tl"
-                        aria-hidden="true"
-                      />
-                      <span
-                        className="storybook-cover-corner storybook-cover-corner--tr"
-                        aria-hidden="true"
-                      />
-                      <span
-                        className="storybook-cover-corner storybook-cover-corner--bl"
-                        aria-hidden="true"
-                      />
-                      <span
-                        className="storybook-cover-corner storybook-cover-corner--br"
-                        aria-hidden="true"
-                      />
-                      <span className="storybook-cover-eyebrow">
-                        A Career Storybook
-                      </span>
-                      <div
-                        className="storybook-grimoire-seal"
-                        aria-hidden="true"
-                      >
-                        <svg
-                          className="storybook-grimoire-svg"
-                          viewBox="0 0 160 160"
-                          focusable="false"
+                <div className="journey-card-surface journey-page-card">
+                  <div className="storybook-page-inner">
+                    <span className="storybook-page-chapter">
+                      Chapter {index + 1}
+                    </span>
+                    <span className="storybook-page-year">{journey.year}</span>
+                    <h4 className="storybook-page-title">{journey.title}</h4>
+                    <p className="storybook-page-desc">{journey.description}</p>
+                    <ul className="storybook-page-highlights">
+                      {journey.highlights.map((item, itemIndex) => (
+                        <li key={`hl-${index}-${itemIndex}`}>{item}</li>
+                      ))}
+                    </ul>
+                    <div className="storybook-page-skills">
+                      {journey.skills.map((skill, skillIndex) => (
+                        <span
+                          className="storybook-page-skill"
+                          key={`sk-${index}-${skillIndex}`}
                         >
-                          <circle
-                            className="storybook-grimoire-orbit storybook-grimoire-orbit--outer"
-                            cx="80"
-                            cy="80"
-                            r="66"
-                          />
-                          <circle
-                            className="storybook-grimoire-orbit storybook-grimoire-orbit--inner"
-                            cx="80"
-                            cy="80"
-                            r="52"
-                          />
-                          <path
-                            className="storybook-grimoire-star"
-                            d="M80 28 L110.6 122 L30.6 64 L129.4 64 L49.4 122 Z"
-                          />
-                          <g className="storybook-grimoire-clover">
-                            {[0, 72, 144, 216, 288].map(angle => (
-                              <path
-                                key={angle}
-                                transform={`rotate(${angle} 80 80)`}
-                                d="M80 79 C72 70 64 62 65 50 C66 39 77 38 80 48 C83 38 94 39 95 50 C96 62 88 70 80 79Z"
-                              />
-                            ))}
-                          </g>
-                          <circle
-                            className="storybook-grimoire-core"
-                            cx="80"
-                            cy="80"
-                            r="7"
-                          />
-                        </svg>
-                      </div>
-                      <h3 className="storybook-cover-title">
-                        Engineering Journey
-                      </h3>
-                      <span className="storybook-cover-divider" />
-                      <p className="storybook-cover-sub">2018 — Present</p>
+                          {skill}
+                        </span>
+                      ))}
                     </div>
-                    <span className="storybook-cover-hint">
-                      Flip to begin →
+                    <span className="storybook-page-num">
+                      {index + 2} / {totalPages}
                     </span>
                   </div>
                 </div>
+              </li>
+            ))}
 
-                {sortedJourneys.map((journey, index) => (
-                  <div className="storybook-page" key={`page-${journey.year}`}>
-                    <div className="storybook-page-inner">
-                      <span className="storybook-page-chapter">
-                        Chapter {index + 1}
-                      </span>
-                      <span className="storybook-page-year">
-                        {journey.year}
-                      </span>
-                      <h4 className="storybook-page-title">{journey.title}</h4>
-                      <p className="storybook-page-desc">
-                        {journey.description}
-                      </p>
-                      <ul className="storybook-page-highlights">
-                        {journey.highlights.map((item, i) => (
-                          <li key={`hl-${index}-${i}`}>{item}</li>
-                        ))}
-                      </ul>
-                      <div className="storybook-page-skills">
-                        {journey.skills.map((skill, i) => (
-                          <span
-                            className="storybook-page-skill"
-                            key={`sk-${index}-${i}`}
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="storybook-page-num">
-                        {index + 2} / {totalPages}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-
-                <div className="storybook-page storybook-backcover">
-                  <div className="storybook-cover-inner">
-                    <div className="storybook-cover-frame">
-                      <span className="storybook-cover-eyebrow">
-                        The End — For Now
-                      </span>
-                      <h3 className="storybook-cover-title">
-                        The Next Chapter
-                      </h3>
-                      <span className="storybook-cover-divider" />
-                      <p className="storybook-cover-sub">
-                        Could be written with your team.
-                      </p>
-                      <a className="storybook-cover-cta" href="#get-in-touch">
-                        Get in touch →
-                      </a>
-                    </div>
+            <li
+              className="journey-card journey-card--backcover"
+              data-active={currentPage === totalPages - 1}
+            >
+              <div className="journey-card-surface storybook-backcover">
+                <div className="storybook-cover-inner">
+                  <div className="storybook-cover-frame">
+                    <span className="storybook-cover-eyebrow">
+                      The End — For Now
+                    </span>
+                    <h3 className="storybook-cover-title">The Next Chapter</h3>
+                    <span className="storybook-cover-divider" />
+                    <p className="storybook-cover-sub">
+                      Could be written with your team.
+                    </p>
+                    <a
+                      className="storybook-cover-cta"
+                      href="#get-in-touch"
+                      data-rail-link=""
+                    >
+                      Get in touch →
+                    </a>
                   </div>
                 </div>
-              </HTMLFlipBook>
-              <div className="storybook-controls">
-                <button
-                  type="button"
-                  className="storybook-nav"
-                  onClick={flipPrev}
-                  disabled={currentPage === 0}
-                  aria-label="Previous page"
-                >
-                  ‹
-                </button>
-                <span className="storybook-progress">
-                  {Math.min(currentPage + 1, totalPages)} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  className="storybook-nav"
-                  onClick={flipNext}
-                  disabled={currentPage >= totalPages - 1}
-                  aria-label="Next page"
-                >
-                  ›
-                </button>
               </div>
-            </div>
-            <button
-              type="button"
-              className="storybook-nav storybook-nav-next"
-              onClick={flipNext}
-              disabled={currentPage >= totalPages - 1}
-              aria-label="Next page"
-            >
-              ›
-            </button>
-          </>
-        ) : (
-          <div className="storybook-loading">Opening the book…</div>
-        )}
+            </li>
+          </ul>
+        </div>
+
+        <div className="journey-rail-controls">
+          <button
+            type="button"
+            className="journey-rail-nav"
+            onClick={goPrev}
+            disabled={currentPage === 0}
+            aria-label="Previous chapter"
+          >
+            ‹
+          </button>
+          <span className="journey-rail-progress" aria-live="polite">
+            {Math.min(currentPage + 1, totalPages)} / {totalPages}
+          </span>
+          <button
+            type="button"
+            className="journey-rail-nav"
+            onClick={goNext}
+            disabled={currentPage >= totalPages - 1}
+            aria-label="Next chapter"
+          >
+            ›
+          </button>
+        </div>
       </div>
     </BlockElement>
   )

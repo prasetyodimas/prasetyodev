@@ -1,98 +1,170 @@
 @import "../variables/color";
 @import "../variables/typography";
 
-.storybook-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 1rem 0 1.5rem;
+.journey-rail {
+  --journey-card-w: clamp(280px, 32vw, 410px);
+  --journey-card-h: clamp(500px, 55vw, 590px);
+  position: relative;
+  padding: 1rem 0 0.75rem;
 }
 
-.storybook-loading {
-  min-height: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: $gray-600;
-}
+.journey-rail-viewport {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 1rem 0 1.25rem;
+  outline: none;
+  -webkit-overflow-scrolling: touch;
 
-.storybook-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0;
-  width: 100%;
-}
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
-.storybook {
-  margin: 0 auto;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.14));
-}
+  &[data-free="true"] {
+    scroll-snap-type: none;
+  }
 
-.storybook.storybook--landscape {
-  transform: perspective(1400px) translateY(var(--book-lift, 0px))
-    rotateX(var(--book-tilt-x, 0deg)) rotateY(var(--book-tilt-y, 0deg))
-    translateZ(0);
-  transform-style: preserve-3d;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-  will-change: transform;
-}
+  &[data-dragging="true"] {
+    cursor: grabbing;
+  }
 
-@media screen and (min-width: 992px) {
-  .storybook-stage:hover .storybook--landscape {
-    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.24));
+  &:focus-visible {
+    border-radius: 28px;
+    box-shadow: inset 0 0 0 2px rgba(157, 2, 8, 0.55);
+  }
+
+  @media (pointer: fine) {
+    cursor: grab;
+    user-select: none;
   }
 }
 
-.storybook--portrait {
-  max-width: min(100%, var(--storybook-page-width)) !important;
+.journey-rail-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+  margin: 0;
+  padding: 0 calc(50% - (var(--journey-card-w) / 2));
+  list-style: none;
 }
 
-.storybook-controls {
-  display: none;
+@supports (width: 1cqw) {
+  .journey-rail-track {
+    padding-inline: calc(50cqw - (var(--journey-card-w) / 2));
+  }
+}
+
+.journey-card {
+  position: relative;
+  flex: 0 0 var(--journey-card-w);
+  width: var(--journey-card-w);
+  height: var(--journey-card-h);
+  scroll-snap-align: center;
+  opacity: 0.72;
+  transition: opacity 0.28s ease;
+
+  &[data-active="true"] {
+    opacity: 1;
+  }
+}
+
+.journey-card-surface {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.13);
+  transform-style: preserve-3d;
+  transition: box-shadow 0.28s ease;
+}
+
+.journey-card[data-active="true"] .journey-card-surface {
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.2);
+}
+
+.journey-page-card {
+  background: #fdfbf7;
+  font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+}
+
+@keyframes journey-card-depth {
+  0% {
+    transform: perspective(1000px) translateZ(-150px) rotateY(-12deg)
+      scale(0.94);
+  }
+
+  50% {
+    transform: perspective(1000px) translateZ(0) rotateY(0deg) scale(1);
+  }
+
+  100% {
+    transform: perspective(1000px) translateZ(-150px) rotateY(12deg) scale(0.94);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .journey-card {
+    view-timeline: --journey-card inline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .journey-card {
+      animation-name: journey-card-depth;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --journey-card;
+      will-change: transform;
+    }
+  }
+}
+
+.journey-rail-controls {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.9rem;
+  margin-top: 0.25rem;
 }
 
-.storybook-progress {
+.journey-rail-progress {
+  min-width: 3.5rem;
+  color: $gray-600;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
-  color: $gray-600;
-  min-width: 3.5rem;
   text-align: center;
 }
 
-.storybook-nav {
-  flex-shrink: 0;
+.journey-rail-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  padding: 0;
   border: 1px solid $gray-200;
-  background: $white;
+  border-radius: 50%;
   color: $color-primary;
+  background: $white;
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, opacity 0.2s;
+  transition: background 0.2s, color 0.2s, opacity 0.2s, transform 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: $color-primary;
     color: $white;
+    background: $color-primary;
+    transform: translateY(-1px);
   }
 
   &:disabled {
-    opacity: 0.35;
     cursor: default;
+    opacity: 0.35;
   }
-}
-
-.storybook-page {
-  background: #fdfbf7;
-  font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
-  overflow: hidden;
 }
 
 .storybook-page-inner {
@@ -514,17 +586,12 @@
 }
 
 @media screen and (min-width: 992px) {
-  .storybook-stage:hover .storybook-grimoire-seal {
+  .journey-card--cover:hover .storybook-grimoire-seal {
     transform: scale(1.055) rotate(-2deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .storybook--landscape {
-    transform: none !important;
-    transition: none;
-  }
-
   .storybook-cover::after {
     display: none;
   }
@@ -536,24 +603,23 @@
   }
 }
 
-// Tablets — tuck the side buttons in and shrink the book
 @media (max-width: 991.98px) {
-  .storybook-nav-prev,
-  .storybook-nav-next {
-    display: none;
-  }
-
-  .storybook-controls {
-    display: flex;
-  }
-
-  .storybook-wrap {
-    padding-bottom: 1.5rem;
+  .journey-rail {
+    --journey-card-w: min(78vw, 340px);
+    --journey-card-h: 520px;
   }
 }
 
-// Small phones — tighten cover padding
 @media (max-width: 575.98px) {
+  .journey-rail {
+    --journey-card-w: min(80vw, 300px);
+    --journey-card-h: 500px;
+  }
+
+  .journey-rail-track {
+    gap: 0.9rem;
+  }
+
   .storybook-cover-frame {
     padding: 1.5rem 1rem;
   }
@@ -565,13 +631,13 @@
   .storybook-page-inner {
     padding: 1.35rem 1.15rem 2.25rem;
   }
-
-  .storybook-stage {
-    overflow: visible;
-  }
 }
 
 @media (max-width: 400px) {
+  .journey-rail {
+    --journey-card-h: 470px;
+  }
+
   .storybook-cover-inner {
     padding: 0.9rem;
   }

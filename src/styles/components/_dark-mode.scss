@@ -620,7 +620,7 @@ html[data-theme="dark"] {
   }
 
   // Inner paper pages keep dark ink — covers stay light-on-dark
-  .storybook-page:not(.storybook-cover):not(.storybook-backcover) {
+  .journey-page-card {
     h1,
     h2,
     h3,
@@ -652,7 +652,7 @@ html[data-theme="dark"] {
     }
   }
 
-  .storybook-nav {
+  .journey-rail-nav {
     background: $dark-surface;
     border-color: $dark-border;
     color: $dark-primary;
