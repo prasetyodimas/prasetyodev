@@ -107,7 +107,11 @@ const SungnikahCaseStudy = () => {
         </div>
       </div>
 
-      <div className="case-study-grid mobile-card-carousel">
+      <div
+        className="case-study-grid mobile-card-carousel"
+        tabIndex={0}
+        aria-label="Case study details carousel"
+      >
         {highlights.map((card, i) => (
           <div className="case-study-card" key={`card-${i}`}>
             <h5 className="case-study-card-title">{card.label}</h5>

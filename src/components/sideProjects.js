@@ -18,7 +18,11 @@ const SideProjects = () => {
         </p>
       </header>
 
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid mobile-card-carousel">
+      <div
+        className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid mobile-card-carousel"
+        tabIndex={0}
+        aria-label="Side projects carousel"
+      >
         {sideProjects.map(project => (
           <div className="col" key={project.slug}>
             <a

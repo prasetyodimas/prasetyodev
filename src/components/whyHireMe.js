@@ -47,7 +47,11 @@ const WhyHireMe = () => {
         ))}
       </div>
 
-      <div className="row row-cols-1 row-cols-md-3 g-4 mobile-card-carousel">
+      <div
+        className="row row-cols-1 row-cols-md-3 g-4 mobile-card-carousel"
+        tabIndex={0}
+        aria-label="Strengths carousel"
+      >
         {strengths.map((item, index) => (
           <div className="col" key={`strength-${index}`}>
             <div className="service-card h-100">
