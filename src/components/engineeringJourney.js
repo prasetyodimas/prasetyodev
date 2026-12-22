@@ -314,8 +314,25 @@ function useMomentumRail(scrollerRef, trackRef, onIndex) {
       current.samples = [{ t: event.timeStamp, x: event.clientX }]
     }
 
+    const settleIncompletePress = () => {
+      current.pointerId = -1
+      if (current.caught) {
+        suppressNextClick()
+        const points = snapPoints(scroller, track)
+        springTo(points[nearestIndex(points, current.pos)], 0)
+        return
+      }
+      current.mode = "idle"
+      setFree(false)
+    }
+
     const onPointerMove = event => {
       if (event.pointerId !== current.pointerId) return
+
+      if (current.mode === "pressing" && (event.buttons & 1) === 0) {
+        settleIncompletePress()
+        return
+      }
 
       const deltaX = event.clientX - current.startX
       if (current.mode === "pressing" && Math.abs(deltaX) > DRAG_THRESHOLD) {
