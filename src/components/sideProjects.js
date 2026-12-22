@@ -18,7 +18,7 @@ const SideProjects = () => {
         </p>
       </header>
 
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid">
+      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid mobile-card-carousel">
         {sideProjects.map(project => (
           <div className="col" key={project.slug}>
             <a
@@ -41,9 +41,7 @@ const SideProjects = () => {
                     </span>
                   ))}
                 </div>
-                <span className="side-project-link">
-                  View on GitHub →
-                </span>
+                <span className="side-project-link">View on GitHub →</span>
               </div>
             </a>
           </div>

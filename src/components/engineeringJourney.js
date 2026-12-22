@@ -133,11 +133,11 @@ const EngineeringJourney = () => {
       if (available >= 760) {
         // Desktop / large tablet — two-page spread
         const width = Math.min(620, Math.floor(available / 2))
-        next = { width, height: Math.round(width * 1.40), portrait: false }
+        next = { width, height: Math.round(width * 1.4), portrait: false }
       } else {
         // Mobile / small tablet — single portrait page
-        const width = Math.max(260, Math.min(available, 400))
-        next = { width, height: Math.round(width * 1.50), portrait: true }
+        const width = Math.max(240, Math.min(available, 340))
+        next = { width, height: Math.round(width * 1.5), portrait: true }
       }
 
       setBookSize(prev =>
@@ -188,7 +188,7 @@ const EngineeringJourney = () => {
                 width={bookSize.width}
                 height={bookSize.height}
                 size="stretch"
-                minWidth={460}
+                minWidth={bookSize.portrait ? 240 : 460}
                 maxWidth={bookSize.width}
                 minHeight={360}
                 maxHeight={bookSize.height}

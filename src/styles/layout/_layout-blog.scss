@@ -12,5 +12,9 @@
 .blog-wrapper {
   margin: 0 auto;
   max-width: $max-width-wrapper;
-  padding: $spacing-10;
+  padding: $spacing-10 0;
+
+  @media screen and (max-width: 600px) {
+    padding: $spacing-4 0;
+  }
 }

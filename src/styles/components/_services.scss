@@ -5,7 +5,8 @@
   background-color: $white;
   border: 1px solid $gray-200;
   border-radius: 16px;
-  padding: 1.5rem;
+  padding: 1.25rem;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
   transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
 
   &:hover {
@@ -28,11 +29,14 @@
   }
 
   @media screen and (max-width: 600px) {
-    padding: 1.25rem;
+    padding: 1rem;
   }
 }
 
 .service-card-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   font-size: $fontSize-0;
   font-weight: $fontWeight-bold;
   color: $color-primary;
@@ -50,7 +54,7 @@
 }
 
 .hire-stat {
-  padding: 1.5rem 1rem;
+  padding: 1.1rem 0.9rem;
   border-radius: 12px;
   background-color: $white;
   border: 1px solid $gray-200;

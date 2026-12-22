@@ -1,0 +1,50 @@
+@media screen and (max-width: 767.98px) {
+  .mobile-card-carousel {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 84%);
+    gap: 1rem;
+    margin-right: 0;
+    margin-left: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0.25rem 0.25rem 0.9rem;
+    scroll-padding: 0.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > .col,
+    > .case-study-card,
+    > .jamstack-architecture-item {
+      flex: none;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      scroll-snap-align: start;
+    }
+
+    > .case-study-card,
+    > .jamstack-architecture-item {
+      padding: 1.25rem;
+    }
+
+    .porto-card,
+    .service-card,
+    .case-study-card,
+    .jamstack-architecture-item {
+      height: 100%;
+      margin: 0;
+    }
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .mobile-card-carousel {
+    grid-auto-columns: minmax(250px, 88%);
+  }
+}

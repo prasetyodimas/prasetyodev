@@ -72,7 +72,7 @@ const JamstackArchitecture = () => {
           />
         </div>
 
-        <ul className="jamstack-architecture-list">
+        <ul className="jamstack-architecture-list mobile-card-carousel">
           {architectureItems.map((item, index) => (
             <li className="jamstack-architecture-item" key={`arch-${index}`}>
               <h5 className="jamstack-architecture-title">{item.title}</h5>

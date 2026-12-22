@@ -34,18 +34,17 @@
 
   @media screen and (max-width: 991px) {
     flex: 0 0 auto;
-    order: -1;
   }
 }
 
 .about-avatar {
-  width: 260px;
+  width: 240px;
   max-width: 100%;
-  border: 4px solid $white;
-  box-shadow: 0 20px 50px rgba(15, 15, 15, 0.1), 0 0 0 1px $gray-200;
+  border: 3px solid $white;
+  box-shadow: 0 16px 36px rgba(15, 15, 15, 0.09), 0 0 0 1px $gray-200;
 
   @media screen and (max-width: 600px) {
-    width: 200px;
+    width: 180px;
   }
 }
 
@@ -111,7 +110,7 @@
 
   li {
     margin: 0;
-    font-size: 0.625rem;
+    font-size: 0.7rem;
     font-weight: $fontWeight-bold;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -173,7 +172,7 @@
 
 .about-fact-card {
   margin: 0;
-  padding: 1.5rem;
+  padding: 1.25rem;
   background-color: $white;
   border: 1px solid $gray-200;
   border-radius: 18px;
@@ -189,7 +188,7 @@
 
 .about-fact-label {
   display: inline-block;
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: $fontWeight-bold;
   text-transform: uppercase;
   letter-spacing: 0.08em;

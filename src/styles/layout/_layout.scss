@@ -1,6 +1,5 @@
 @import '../variables/color';
 @import '../variables/typography';
-@import '../utils/animate/background-animate';
 
 *, :after, :before {
   box-sizing: border-box;
@@ -16,7 +15,12 @@ html {
 body {
   font-family: $font-body-primary !important;
   font-size: $fontSize-1;
-  color: $black;
+  color: $color-text;
+  background-color: #f7f8fa;
+  background-image:
+    linear-gradient(rgba(26, 32, 44, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26, 32, 44, 0.026) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 hr {
@@ -40,20 +44,20 @@ h2, h3, h4, h5, h6 {
 
 h1 {
   font-weight: $fontWeight-black;
-  font-size: $fontSize-6;
+  font-size: clamp(2rem, 5vw, $fontSize-6);
   color: $color-heading-black;
 }
 
 h2 {
-  font-size: $fontSize-5;
+  font-size: clamp(1.75rem, 4vw, $fontSize-5);
 }
 
 h3 {
-  font-size: $fontSize-4;
+  font-size: clamp(1.45rem, 3vw, $fontSize-4);
 }
 
 h4 {
-  font-size: $fontSize-3;
+  font-size: clamp(1.25rem, 2.4vw, $fontSize-3);
 }
 
 h5 {
@@ -156,7 +160,7 @@ a {
 }
 
 .global-wrapper {
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   padding-bottom: 1rem;
 }
 
@@ -167,5 +171,16 @@ main.container {
   @media screen and (max-width: 600px) {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

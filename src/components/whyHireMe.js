@@ -47,7 +47,7 @@ const WhyHireMe = () => {
         ))}
       </div>
 
-      <div className="row row-cols-1 row-cols-md-3 g-4">
+      <div className="row row-cols-1 row-cols-md-3 g-4 mobile-card-carousel">
         {strengths.map((item, index) => (
           <div className="col" key={`strength-${index}`}>
             <div className="service-card h-100">

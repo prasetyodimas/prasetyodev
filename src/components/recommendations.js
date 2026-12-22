@@ -22,7 +22,7 @@ const Recommendations = () => {
         </p>
       </header>
 
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid">
+      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 porto-grid mobile-card-carousel">
         {recommendations.map(rec => (
           <div className="col" key={rec.slug}>
             <div className="porto-card recommendation-card h-100">
