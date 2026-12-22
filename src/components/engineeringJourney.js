@@ -137,7 +137,8 @@ const EngineeringJourney = () => {
       } else {
         // Mobile / small tablet — single portrait page
         const width = Math.max(240, Math.min(available, 340))
-        next = { width, height: Math.round(width * 1.5), portrait: true }
+        const ratio = width < 300 ? 1.75 : 1.5
+        next = { width, height: Math.round(width * ratio), portrait: true }
       }
 
       setBookSize(prev =>
@@ -196,7 +197,12 @@ const EngineeringJourney = () => {
                 usePortrait={bookSize.portrait}
                 startPage={currentPage}
                 mobileScrollSupport={true}
-                className="storybook"
+                className={`storybook ${
+                  bookSize.portrait
+                    ? "storybook--portrait"
+                    : "storybook--landscape"
+                }`}
+                style={{ "--storybook-page-width": `${bookSize.width}px` }}
                 onFlip={e => setCurrentPage(e.data)}
               >
                 <div className="storybook-page storybook-cover">

@@ -31,6 +31,10 @@
   filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.14));
 }
 
+.storybook--portrait {
+  max-width: min(100%, var(--storybook-page-width)) !important;
+}
+
 .storybook-controls {
   display: none;
   align-items: center;
@@ -130,7 +134,12 @@
     line-height: 1.55;
     color: #374151;
     padding-left: 1rem;
+    margin-bottom: 0.35rem;
     position: relative;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
 
     &::before {
       content: "—";
@@ -287,5 +296,36 @@
 
   .storybook-stage {
     overflow: visible;
+  }
+}
+
+@media (max-width: 400px) {
+  .storybook-cover-inner {
+    padding: 0.9rem;
+  }
+
+  .storybook-cover-frame {
+    padding: 1rem 0.8rem;
+  }
+
+  .storybook-brand {
+    width: 58%;
+    margin-bottom: 0.65rem;
+  }
+
+  .storybook-cover-eyebrow {
+    margin-bottom: 0.5rem;
+  }
+
+  .storybook-cover-title {
+    font-size: 1.25rem;
+  }
+
+  .storybook-cover-divider {
+    margin: 0.7rem 0;
+  }
+
+  .storybook-cover-hint {
+    margin-top: 0.5rem;
   }
 }
