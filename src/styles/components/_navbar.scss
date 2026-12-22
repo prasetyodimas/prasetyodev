@@ -1,3 +1,22 @@
+.navbar-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1020;
+  padding: 0;
+  border: 0;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  background: rgba(15, 23, 42, 0.18);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: navbar-backdrop-in 0.22s ease-out;
+
+  @media screen and (min-width: 992px) {
+    display: none;
+  }
+}
+
 nav.navbar {
   position: sticky;
   top: 0;
@@ -9,24 +28,6 @@ nav.navbar {
   border-bottom: 1px solid rgba(26, 32, 44, 0.07);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.035);
 
-  .navbar-menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    padding: 0;
-    border: 0;
-    cursor: default;
-    touch-action: none;
-    user-select: none;
-    background: rgba(15, 23, 42, 0.18);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    animation: navbar-backdrop-in 0.22s ease-out;
-
-    @media screen and (min-width: 992px) {
-      display: none;
-    }
-  }
 
   .container {
     position: relative;

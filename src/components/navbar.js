@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { useStaticQuery, graphql, Link } from "gatsby"
 import ThemeToggle from "./themeToggle"
 import ResumeModal from "./resumeModal"
@@ -52,15 +53,17 @@ const Navbar = props => {
 
   return (
     <nav className="navbar navbar-expand-lg" aria-label="Navbar site">
-      {isOpen && (
-        <button
-          type="button"
-          className="navbar-menu-backdrop"
-          aria-label="Close navigation menu"
-          tabIndex={-1}
-          onClick={closeMenu}
-        />
-      )}
+      {isOpen &&
+        createPortal(
+          <button
+            type="button"
+            className="navbar-menu-backdrop"
+            aria-label="Close navigation menu"
+            tabIndex={-1}
+            onClick={closeMenu}
+          />,
+          document.body
+        )}
       <div className="container">
         <a className="navbar-brand" href="/" onClick={closeMenu}>
           {props.title}
