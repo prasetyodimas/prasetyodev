@@ -73,6 +73,7 @@ const Navbar = props => {
           {props.title}
         </a>
         <div className="navbar-actions">
+          <ThemeToggle />
           <button
             ref={togglerRef}
             className={`navbar-toggler ${isOpen ? "is-open" : ""}`}
@@ -88,7 +89,6 @@ const Navbar = props => {
               <span className="navbar-toggler-icon-line" />
             </span>
           </button>
-          <ThemeToggle />
         </div>
 
         <div
