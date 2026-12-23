@@ -7,6 +7,7 @@ const dataset = process.env.SANITY_DATASET || "production"
 const apiVersion = process.env.SANITY_API_VERSION || "2025-01-01"
 
 const projectsQuery = `*[_type == "project" && defined(slug.current)] | order(sortOrder asc, title asc) {
+  "sanityId": _id,
   title,
   "slug": slug.current,
   tagline,
@@ -29,6 +30,7 @@ const projectsQuery = `*[_type == "project" && defined(slug.current)] | order(so
 }`
 
 const certificationsQuery = `*[_type == "certification"] | order(sortOrder asc, issueDate desc) {
+  "sanityId": _id,
   title,
   issuer,
   issueDate,
@@ -43,6 +45,7 @@ const certificationsQuery = `*[_type == "certification"] | order(sortOrder asc, 
 }`
 
 const normalizeProject = (project, index) => ({
+  sanityId: project.sanityId,
   slug: project.slug,
   title: project.title,
   tagline: project.tagline || "",
@@ -61,6 +64,7 @@ const normalizeProject = (project, index) => ({
 })
 
 const normalizeCertification = (certification, index) => ({
+  sanityId: certification.sanityId,
   title: certification.title,
   issuer: certification.issuer || "",
   issueDate: certification.issueDate || "",

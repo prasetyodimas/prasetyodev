@@ -43,7 +43,10 @@ exports.sourceNodes = async ({
     createNode({
       ...certification,
       id: createNodeId(
-        `portfolio-certification-${certification.issuer}-${certification.title}`
+        `portfolio-certification-${
+          certification.sanityId ||
+          `${certification.issuer}-${certification.title}`
+        }`
       ),
       parent: null,
       children: [],
@@ -259,6 +262,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
 
     type PortfolioCertification implements Node {
+      sanityId: String
       title: String
       issuer: String
       issueDate: String
