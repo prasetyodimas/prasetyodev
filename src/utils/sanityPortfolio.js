@@ -59,7 +59,7 @@ const normalizeProject = (project, index) => ({
   techStack: project.techStack || [],
   responsibilities: project.responsibilities || [],
   cta: project.cta || "",
-  sortOrder: project.sortOrder || (index + 1) * 10,
+  sortOrder: project.sortOrder ?? (index + 1) * 10,
   imageUrls: (project.imageUrls || []).filter(image => image && image.url),
 })
 
@@ -73,7 +73,7 @@ const normalizeCertification = (certification, index) => ({
   credentialId: certification.credentialId || "",
   credentialUrl: certification.credentialUrl || "",
   skills: certification.skills || [],
-  sortOrder: certification.sortOrder || (index + 1) * 10,
+  sortOrder: certification.sortOrder ?? (index + 1) * 10,
   imageUrl: certification.imageUrl || "",
   imageAlt: certification.imageAlt || certification.title,
 })
