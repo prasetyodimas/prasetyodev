@@ -24,6 +24,11 @@ const Navbar = props => {
 
   const closeMenu = useCallback(() => setIsOpen(false), [])
   const resume = data.allFile.edges[0]?.node
+  const pathname = props.location?.pathname.replace(/\/+$/, "") || "/"
+  const isCertificationsHash =
+    pathname === "/portofolio" && props.location?.hash === "#certifications"
+  const isPortfolioPath =
+    pathname === "/portofolio" || pathname.startsWith("/portofolio/")
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -121,12 +126,22 @@ const Navbar = props => {
             </li>
             <li className="nav-item">
               <Link
-                className="nav-link"
-                activeClassName="active"
+                className={`nav-link ${
+                  isPortfolioPath && !isCertificationsHash ? "active" : ""
+                }`}
                 to="/portofolio"
                 onClick={closeMenu}
               >
                 Portofolio
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
+                className={`nav-link ${isCertificationsHash ? "active" : ""}`}
+                to="/portofolio/#certifications"
+                onClick={closeMenu}
+              >
+                Certifications
               </Link>
             </li>
             <li className="nav-item">

@@ -1,0 +1,29 @@
+{
+  "name": "prasetyodev-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Standalone Sanity Studio for prasetyodev portfolio content",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "schema:deploy": "sanity schemas deploy",
+    "seed": "node scripts/import-portfolio.mjs"
+  },
+  "dependencies": {
+    "@sanity/client": "^6.29.1",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/vision": "^4.22.1",
+    "dotenv": "^16.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^4.22.1",
+    "styled-components": "^6.1.15"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

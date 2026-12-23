@@ -1,0 +1,41 @@
+[
+  {
+    "title": "SQL Intermediate",
+    "issuer": "HackerRank",
+    "issueDate": "2024-04-01",
+    "summary": "Covers complex joins, unions, and sub-queries.",
+    "skills": ["SQL", "Joins", "Subqueries"],
+    "sortOrder": 10
+  },
+  {
+    "title": "Frontend Developer (React)",
+    "issuer": "HackerRank",
+    "issueDate": "2023-12-01",
+    "summary": "Covers React, CSS, and JavaScript topics.",
+    "skills": ["React", "CSS", "JavaScript"],
+    "sortOrder": 20
+  },
+  {
+    "title": "Angular Intermediate",
+    "issuer": "HackerRank",
+    "issueDate": "2023-12-01",
+    "summary": "Covers routing, NgModules, Observables, dependency injection, and APIs.",
+    "skills": [
+      "Angular",
+      "Routing",
+      "NgModules",
+      "Observables",
+      "Dependency Injection",
+      "APIs"
+    ],
+    "sortOrder": 30
+  },
+  {
+    "title": "Responsive Web Design in Magento 2",
+    "issuer": "Adobe Commerce",
+    "issueDate": "2014-01-01",
+    "summary": "Responsive web design certification for Magento 2.",
+    "skills": ["Responsive Web Design", "Magento 2"],
+    "sortOrder": 40
+  }
+]

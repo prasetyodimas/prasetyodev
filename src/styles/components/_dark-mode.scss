@@ -158,6 +158,7 @@ html[data-theme="dark"] {
   .page-speed-metric,
   .project-modal,
   .project-modal-thumb,
+  .certification-card,
   .exp-card,
   .exp-marker,
   .content-skillset .card,
@@ -227,6 +228,7 @@ html[data-theme="dark"] {
   .porto-card-tag,
   .project-modal-tag,
   .porto-nav-count,
+  .certification-card-skills span,
   .porto-card-image,
   .project-modal-image-main,
   .case-study-stack-item,
@@ -302,6 +304,8 @@ html[data-theme="dark"] {
   .about-fact-desc,
   .porto-card-summary,
   .porto-card-meta,
+  .certification-card-content p,
+  .certification-card-meta,
   .porto-section-desc,
   .project-modal-summary,
   .project-modal-section-text,
@@ -331,6 +335,7 @@ html[data-theme="dark"] {
   .about-section-title,
   .about-fact-value,
   .porto-card-title,
+  .certification-card-content h3,
   .porto-section-title,
   .project-modal-title,
   .project-modal-section-title,
@@ -371,6 +376,7 @@ html[data-theme="dark"] {
   .case-study-card-label,
   .service-card-cta,
   .side-project-link,
+  .certification-card-link,
   .skill-group-count,
   .hire-stat-value,
   .exp-period,
@@ -381,6 +387,11 @@ html[data-theme="dark"] {
 
   .exp-period {
     background: rgba(229, 56, 59, 0.14);
+  }
+
+  .certification-card-badge {
+    background: rgba(229, 56, 59, 0.13);
+    color: $dark-primary;
   }
 
   .exp-item--education .exp-period {
