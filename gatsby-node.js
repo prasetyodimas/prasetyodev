@@ -9,6 +9,8 @@ const { createFilePath } = require(`gatsby-source-filesystem`)
 
 // Define the template for blog post
 const blogPost = path.resolve(`./src/templates/blog-post.js`)
+const projectDetail = path.resolve(`./src/templates/project-detail.js`)
+const portfolioProjects = require(`./src/data/portfolioProjects.json`)
 
 /**
  * @type {import('gatsby').GatsbyNode['createPages']}
@@ -64,6 +66,30 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       })
     })
   }
+
+  portfolioProjects.forEach((project, index) => {
+    const previousProject = index === 0 ? null : portfolioProjects[index - 1]
+    const nextProject =
+      index === portfolioProjects.length - 1
+        ? null
+        : portfolioProjects[index + 1]
+
+    createPage({
+      path: `/portofolio/${project.slug}/`,
+      component: projectDetail,
+      context: {
+        project,
+        previousProject: previousProject && {
+          slug: previousProject.slug,
+          title: previousProject.title,
+        },
+        nextProject: nextProject && {
+          slug: nextProject.slug,
+          title: nextProject.title,
+        },
+      },
+    })
+  })
 }
 
 /**

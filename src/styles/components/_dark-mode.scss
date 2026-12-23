@@ -19,8 +19,10 @@ html[data-theme="dark"] {
 
   body {
     background-color: $dark-bg;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    background-image: linear-gradient(
+        rgba(255, 255, 255, 0.024) 1px,
+        transparent 1px
+      ),
       linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
     background-size: 36px 36px;
     color: $dark-text;
@@ -72,7 +74,6 @@ html[data-theme="dark"] {
     .navbar-brand {
       color: $dark-heading;
     }
-
 
     .navbar-toggler {
       color: $dark-heading;
@@ -689,5 +690,74 @@ html[data-theme="dark"] {
   &:focus-visible {
     outline: 2px solid $color-primary;
     outline-offset: 2px;
+  }
+}
+
+html[data-theme="dark"] {
+  .project-detail-facts,
+  .project-detail-section,
+  .project-detail-sidebar-card,
+  .project-detail-pagination a,
+  .project-detail-gallery-controls button {
+    background-color: $dark-surface-raised;
+    border-color: $dark-border;
+    color: $dark-text;
+  }
+
+  .project-detail-facts div,
+  .project-detail-gallery-main,
+  .project-detail-stack span {
+    background: $dark-surface;
+    border-color: $dark-border;
+  }
+
+  .project-detail-hero-copy h1,
+  .project-detail-facts dd,
+  .project-detail-section h2,
+  .project-detail-sidebar-card h2,
+  .project-detail-pagination strong,
+  .project-detail-stack span {
+    color: $dark-heading;
+  }
+
+  .project-detail-summary,
+  .project-detail-section p,
+  .project-detail-achievement-list li,
+  .project-detail-responsibility-list li,
+  .project-detail-sidebar-card p,
+  .project-detail-facts dt,
+  .project-detail-breadcrumb {
+    color: $dark-text-muted;
+  }
+
+  .project-detail-step,
+  .project-detail-tags span {
+    background: rgba(229, 56, 59, 0.13);
+    border-color: rgba(229, 56, 59, 0.3);
+    color: $dark-primary;
+  }
+
+  .project-detail-secondary-action {
+    border-color: $dark-border;
+    color: $dark-heading;
+
+    &:hover {
+      border-color: $dark-primary;
+      color: $dark-primary;
+    }
+  }
+
+  .project-detail-gallery-controls button {
+    &:hover,
+    &.active {
+      background: $dark-primary;
+      border-color: $dark-primary;
+      color: $dark-bg;
+    }
+  }
+
+  .project-detail-primary-action,
+  .project-detail-primary-action:hover {
+    color: $white;
   }
 }
