@@ -103,13 +103,13 @@ The core principles:
 
 ### How this project implements JAMstack
 
-| Principle | Implementation in this repo |
-| --- | --- |
-| Pre-rendered Markup | Gatsby builds every page (home, portfolio, blog posts, generator) to static HTML at build time — no runtime server renders pages. |
-| JavaScript hydration | React takes over after load: dark mode toggle, page-flip storybook, cover-letter generator, modals, animations. |
-| APIs | Content comes from local Markdown (`content/blog/`) and structured data files (`src/data/`) through Gatsby's GraphQL data layer; dynamic work is delegated to Netlify Functions (`netlify/functions/`) and external APIs (GitHub, Formspree). |
-| Markup + CDN | The `public/` output is deployed to Netlify's edge CDN (`netlify.toml`), so HTML, optimized images, and assets are served close to the visitor. |
-| Progressive Web App | `gatsby-plugin-offline` adds a service worker so pages work offline — app-like behavior without an app server. |
+| Principle            | Implementation in this repo                                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pre-rendered Markup  | Gatsby builds every page (home, portfolio, blog posts, generator) to static HTML at build time — no runtime server renders pages.                                                                                                             |
+| JavaScript hydration | React takes over after load: dark mode toggle, page-flip storybook, cover-letter generator, modals, animations.                                                                                                                               |
+| APIs                 | Content comes from local Markdown (`content/blog/`) and structured data files (`src/data/`) through Gatsby's GraphQL data layer; dynamic work is delegated to Netlify Functions (`netlify/functions/`) and external APIs (GitHub, Formspree). |
+| Markup + CDN         | The `public/` output is deployed to Netlify's edge CDN (`netlify.toml`), so HTML, optimized images, and assets are served close to the visitor.                                                                                               |
+| Progressive Web App  | `gatsby-plugin-offline` adds a service worker so pages work offline — app-like behavior without an app server.                                                                                                                                |
 
 **Why JAMstack here:** faster page loads (pre-rendered HTML from a CDN, no server round-trips), a smaller attack surface (no live database or server code to exploit), cheap scaling (static files on a global CDN), and a Git-based workflow where every deploy is a rebuild from source.
 
@@ -128,6 +128,7 @@ prasetyodev/
 │   └── functions/                 # Netlify serverless functions (API endpoints)
 ├── plugins/
 │   └── lighthouse-report-json/    # Local Gatsby plugin — Lighthouse score reporting
+├── studio/                        # Standalone Sanity Studio for portfolio CMS content
 ├── public/                        # Gatsby build output (generated, do not edit)
 ├── static/                        # Files copied to the site verbatim (favicon, og-image)
 ├── src/
@@ -138,7 +139,8 @@ prasetyodev/
 │   │   └── portfolio/             # Portfolio-page-specific components
 │   ├── data/                      # Structured content:
 │   │   ├── experience.js          #   work experience entries
-│   │   ├── portfolioProjects.js   #   project case studies
+│   │   ├── portfolioProjects.json #   fallback project case studies
+│   │   ├── certifications.json    #   fallback certification entries
 │   │   ├── sideProjects.js        #   open-source & side projects
 │   │   └── skillGroups.js         #   skill categories for the portfolio
 │   ├── images/                    # Images processed by gatsby-plugin-image
@@ -176,6 +178,26 @@ prasetyodev/
 - **Components** — reusable UI lives in `src/components/`; portfolio-page pieces go in `src/components/portfolio/`.
 - **Styling** — design tokens in `src/styles/variables/`, component styles in `src/styles/components/`, page styles in `src/styles/pages/`; everything is assembled through `src/styles/core.scss`.
 - **Dynamic behavior** — interactive components (storybook, generator, theme toggle) are client-side React; edge/dynamic logic goes to `netlify/functions/`.
+
+## Sanity portfolio CMS
+
+Portfolio projects and certifications can be managed in the standalone Sanity Studio in `studio/` while Gatsby reads published content at build time. If Sanity is empty or unavailable, the site builds from the fallback JSON files in `src/data/`.
+
+```sh
+cd studio
+npm install
+npm run dev
+```
+
+Useful Studio commands:
+
+```sh
+npm run schema:deploy   # upload schema changes to the Content Lake
+npm run seed            # import fallback portfolio/certification content
+npm run deploy          # deploy the hosted Studio
+```
+
+The `production` dataset is public because the portfolio content is meant to be public, so the Gatsby build does not need a token for published content. `npm run seed` is the only command that needs a write-capable `SANITY_WRITE_TOKEN` in `studio/.env.local`; never commit that file or expose the token with a `GATSBY_` prefix.
 
 ## Usage
 

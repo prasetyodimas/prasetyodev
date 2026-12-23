@@ -28,7 +28,7 @@ const Layout = ({ location, title, children }) => {
 
   return (
     <Fragment>
-      <Navbar title={brand} />
+      <Navbar title={brand} location={location} />
       <div className="global-wrapper" data-is-root-path={isRootPath}>
         <main className="container">{children}</main>
         <Footer />

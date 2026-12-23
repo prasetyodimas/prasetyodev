@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react"
-import { Link } from "gatsby"
+import { graphql, Link } from "gatsby"
 import PropTypes from "prop-types"
 import Layout from "../components/layout"
 import Seo from "../components/seo"
-import projectImages from "../components/portfolio/projectImages"
+import { getProjectImageElements } from "../components/portfolio/projectImageElements"
 
 const projectPath = slug => `/portofolio/${slug}/`
 
-const ProjectDetailTemplate = ({ pageContext, location }) => {
-  const { project, previousProject, nextProject } = pageContext
-  const images = projectImages[project.slug] || []
+const ProjectDetailTemplate = ({ data, pageContext, location }) => {
+  const project = data.portfolioProject
+  const { previousProject, nextProject } = pageContext
+  const images = getProjectImageElements(project)
   const [activeImage, setActiveImage] = useState(0)
 
   useEffect(() => {
@@ -195,16 +196,43 @@ const ProjectDetailTemplate = ({ pageContext, location }) => {
 }
 
 ProjectDetailTemplate.propTypes = {
+  data: PropTypes.shape({
+    portfolioProject: PropTypes.object.isRequired,
+  }).isRequired,
   pageContext: PropTypes.shape({
-    project: PropTypes.object.isRequired,
     previousProject: PropTypes.object,
     nextProject: PropTypes.object,
   }).isRequired,
   location: PropTypes.object.isRequired,
 }
 
-export const Head = ({ pageContext }) => {
-  const { project } = pageContext
+export const query = graphql`
+  query ProjectDetailQuery($slug: String!) {
+    portfolioProject(slug: { eq: $slug }) {
+      slug
+      title
+      tagline
+      tags
+      role
+      period
+      summary
+      challenge
+      strategy
+      achievements
+      techStack
+      responsibilities
+      cta
+      imageUrls {
+        _key
+        url
+        alt
+      }
+    }
+  }
+`
+
+export const Head = ({ data }) => {
+  const project = data.portfolioProject
 
   return (
     <Seo
@@ -217,8 +245,8 @@ export const Head = ({ pageContext }) => {
 }
 
 Head.propTypes = {
-  pageContext: PropTypes.shape({
-    project: PropTypes.object.isRequired,
+  data: PropTypes.shape({
+    portfolioProject: PropTypes.object.isRequired,
   }).isRequired,
 }
 

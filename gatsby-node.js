@@ -11,7 +11,57 @@ const { createFilePath } = require(`gatsby-source-filesystem`)
 // Define the template for blog post
 const blogPost = path.resolve(`./src/templates/blog-post.js`)
 const projectDetail = path.resolve(`./src/templates/project-detail.js`)
-const portfolioProjects = require(`./src/data/portfolioProjects.json`)
+const { fetchPortfolioContent } = require(`./src/utils/sanityPortfolio`)
+
+/**
+ * @type {import('gatsby').GatsbyNode['sourceNodes']}
+ */
+exports.sourceNodes = async ({
+  actions,
+  createNodeId,
+  createContentDigest,
+  reporter,
+}) => {
+  const { createNode } = actions
+  const { projects, certifications, source } = await fetchPortfolioContent(
+    reporter
+  )
+
+  projects.forEach(project => {
+    createNode({
+      ...project,
+      id: createNodeId(`portfolio-project-${project.slug}`),
+      parent: null,
+      children: [],
+      internal: {
+        type: `PortfolioProject`,
+        contentDigest: createContentDigest(project),
+      },
+    })
+  })
+
+  certifications.forEach(certification => {
+    createNode({
+      ...certification,
+      id: createNodeId(
+        `portfolio-certification-${
+          certification.sanityId ||
+          `${certification.issuer}-${certification.title}`
+        }`
+      ),
+      parent: null,
+      children: [],
+      internal: {
+        type: `PortfolioCertification`,
+        contentDigest: createContentDigest(certification),
+      },
+    })
+  })
+
+  reporter.info(
+    `Loaded ${projects.length} portfolio projects and ${certifications.length} certifications from ${source}`
+  )
+}
 
 /**
  * @type {import('gatsby').GatsbyNode['createPages']}
@@ -68,6 +118,27 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     })
   }
 
+  const projectResult = await graphql(`
+    {
+      allPortfolioProject(sort: { sortOrder: ASC }) {
+        nodes {
+          slug
+          title
+        }
+      }
+    }
+  `)
+
+  if (projectResult.errors) {
+    reporter.panicOnBuild(
+      `There was an error loading portfolio projects`,
+      projectResult.errors
+    )
+    return
+  }
+
+  const portfolioProjects = projectResult.data.allPortfolioProject.nodes
+
   portfolioProjects.forEach((project, index) => {
     const previousProject = index === 0 ? null : portfolioProjects[index - 1]
     const nextProject =
@@ -79,7 +150,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       path: `/portofolio/${project.slug}/`,
       component: projectDetail,
       context: {
-        project,
+        slug: project.slug,
         previousProject: previousProject && {
           slug: previousProject.slug,
           title: previousProject.title,
@@ -165,6 +236,45 @@ exports.createSchemaCustomization = ({ actions }) => {
       keywords: String
       index: ID
       canonical: String
+    }
+
+    type PortfolioProject implements Node {
+      slug: String
+      title: String
+      tagline: String
+      tags: [String]
+      role: String
+      period: String
+      summary: String
+      challenge: String
+      strategy: String
+      achievements: [String]
+      techStack: [String]
+      responsibilities: [String]
+      cta: String
+      sortOrder: Int
+      imageUrls: [PortfolioProjectImage]
+    }
+
+    type PortfolioProjectImage {
+      _key: String
+      url: String
+      alt: String
+    }
+
+    type PortfolioCertification implements Node {
+      sanityId: String
+      title: String
+      issuer: String
+      issueDate: String
+      expiryDate: String
+      summary: String
+      credentialId: String
+      credentialUrl: String
+      skills: [String]
+      sortOrder: Int
+      imageUrl: String
+      imageAlt: String
     }
   `)
 }
