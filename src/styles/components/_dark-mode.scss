@@ -746,4 +746,18 @@ html[data-theme="dark"] {
       color: $dark-primary;
     }
   }
+
+  .project-detail-gallery-controls button {
+    &:hover,
+    &.active {
+      background: $dark-primary;
+      border-color: $dark-primary;
+      color: $dark-bg;
+    }
+  }
+
+  .project-detail-primary-action,
+  .project-detail-primary-action:hover {
+    color: $white;
+  }
 }
