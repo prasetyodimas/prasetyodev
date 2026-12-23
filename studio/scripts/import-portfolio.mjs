@@ -30,7 +30,7 @@ if (!token) {
 const client = createClient({
   projectId,
   dataset,
-  apiVersion: "2026-12-23",
+  apiVersion: process.env.SANITY_API_VERSION || "2025-01-01",
   token,
   useCdn: false,
 })
