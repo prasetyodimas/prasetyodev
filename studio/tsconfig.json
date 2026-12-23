@@ -7,7 +7,8 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "types": ["node"]
   },
   "include": ["sanity.config.ts", "sanity.cli.ts", "schemaTypes/**/*.ts"]
 }

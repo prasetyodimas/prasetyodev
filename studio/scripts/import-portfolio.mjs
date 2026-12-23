@@ -7,22 +7,31 @@ import { createClient } from "@sanity/client"
 const studioDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const rootDir = path.dirname(studioDir)
 const projects = JSON.parse(
-  fs.readFileSync(path.join(rootDir, "src/data/portfolioProjects.json"), "utf8")
+  fs.readFileSync(
+    path.join(rootDir, "src/data/portfolioProjects.json"),
+    "utf8",
+  ),
 )
 const certifications = JSON.parse(
-  fs.readFileSync(path.join(rootDir, "src/data/certifications.json"), "utf8")
+  fs.readFileSync(path.join(rootDir, "src/data/certifications.json"), "utf8"),
 )
 
 dotenv.config({ path: path.join(studioDir, ".env.local") })
 dotenv.config({ path: path.join(studioDir, ".env") })
 
-const projectId = process.env.SANITY_PROJECT_ID || "lxcqbvu9"
-const dataset = process.env.SANITY_DATASET || "production"
+const projectId =
+  process.env.SANITY_STUDIO_PROJECT_ID ||
+  process.env.SANITY_PROJECT_ID ||
+  "lxcqbvu9"
+const dataset =
+  process.env.SANITY_STUDIO_DATASET ||
+  process.env.SANITY_DATASET ||
+  "production"
 const token = process.env.SANITY_WRITE_TOKEN || process.env.SANITY_AUTH_TOKEN
 
 if (!token) {
   console.error(
-    "Missing SANITY_WRITE_TOKEN or SANITY_AUTH_TOKEN. Add a write-capable token to studio/.env.local; do not commit it."
+    "Missing SANITY_WRITE_TOKEN or SANITY_AUTH_TOKEN. Add a write-capable token to studio/.env.local; do not commit it.",
   )
   process.exit(1)
 }
@@ -44,7 +53,7 @@ const withoutUndefined = value => {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([, entry]) => entry !== undefined && entry !== null)
-        .map(([key, entry]) => [key, withoutUndefined(entry)])
+        .map(([key, entry]) => [key, withoutUndefined(entry)]),
     )
   }
 
@@ -62,7 +71,7 @@ const uploadProjectImage = async (project, imagePath, index) => {
   const asset = await client.assets.upload(
     "image",
     fs.createReadStream(absolutePath),
-    { filename: path.basename(absolutePath) }
+    { filename: path.basename(absolutePath) },
   )
 
   return {
@@ -79,7 +88,7 @@ const uploadProjectImage = async (project, imagePath, index) => {
 const importProjectIfMissing = async (project, index) => {
   const existing = await client.fetch(
     `*[_type == "project" && slug.current == $slug][0]{_id}`,
-    { slug: project.slug }
+    { slug: project.slug },
   )
 
   if (existing?._id) {
@@ -89,8 +98,8 @@ const importProjectIfMissing = async (project, index) => {
   const gallery = (
     await Promise.all(
       (project.images || []).map((imagePath, imageIndex) =>
-        uploadProjectImage(project, imagePath, imageIndex)
-      )
+        uploadProjectImage(project, imagePath, imageIndex),
+      ),
     )
   ).filter(Boolean)
 
@@ -133,7 +142,7 @@ const importCertificationIfMissing = async (certification, index) => {
 
   const existingId = await client.fetch(
     `*[_type == "certification" && title == $title && issuer == $issuer][0]._id`,
-    { title: certification.title, issuer: certification.issuer }
+    { title: certification.title, issuer: certification.issuer },
   )
 
   if (existingId) {
@@ -150,7 +159,7 @@ const summarize = results =>
       summary[result] += 1
       return summary
     },
-    { created: 0, skipped: 0 }
+    { created: 0, skipped: 0 },
   )
 
 const projectResults = []
@@ -162,10 +171,10 @@ for (const [index, project] of projects.entries()) {
 const certificationResults = []
 for (const [index, certification] of certifications.entries()) {
   certificationResults.push(
-    await importCertificationIfMissing(certification, index)
+    await importCertificationIfMissing(certification, index),
   )
   console.log(
-    `${certificationResults[index]} certification: ${certification.title}`
+    `${certificationResults[index]} certification: ${certification.title}`,
   )
 }
 
