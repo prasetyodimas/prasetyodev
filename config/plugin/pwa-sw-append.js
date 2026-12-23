@@ -5,20 +5,23 @@
 
   var cacheResource = function (cache, resource) {
     var request = new Request(resource, { credentials: "same-origin" })
+    var shouldRevalidate =
+      resource.indexOf("/page-data/") !== -1 ||
+      resource.indexOf("offline-pages.json") !== -1
 
     return cache.match(request).then(function (cachedResponse) {
-      if (cachedResponse) return cachedResponse
+      if (cachedResponse && !shouldRevalidate) return cachedResponse
 
       return fetch(request)
         .then(function (response) {
-          if (!response || !response.ok) return null
+          if (!response || !response.ok) return cachedResponse || null
 
           return cache.put(request, response.clone()).then(function () {
             return response
           })
         })
         .catch(function () {
-          return null
+          return cachedResponse || null
         })
     })
   }
