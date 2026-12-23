@@ -18,7 +18,7 @@ const ProjectDetailTemplate = ({ pageContext, location }) => {
 
   return (
     <Layout location={location} title={project.title}>
-      <article className="project-detail">
+      <article className="project-detail" lang="en">
         <nav className="project-detail-breadcrumb" aria-label="Breadcrumb">
           <Link to="/portofolio/">Portfolio</Link>
           <span aria-hidden="true">/</span>
