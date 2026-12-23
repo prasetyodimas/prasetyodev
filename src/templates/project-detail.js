@@ -14,7 +14,6 @@ const ProjectDetailTemplate = ({ pageContext, location }) => {
 
   useEffect(() => {
     setActiveImage(0)
-    window.scrollTo(0, 0)
   }, [project.slug])
 
   return (
