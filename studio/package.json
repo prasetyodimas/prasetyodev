@@ -7,7 +7,7 @@
     "dev": "sanity dev",
     "build": "sanity build",
     "deploy": "sanity deploy",
-    "schema:deploy": "sanity schemas deploy",
+    "schema:deploy": "sanity schema deploy",
     "seed": "node scripts/import-portfolio.mjs"
   },
   "dependencies": {
