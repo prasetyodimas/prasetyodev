@@ -4,6 +4,7 @@
  * See: https://www.gatsbyjs.com/docs/reference/config-files/gatsby-node/
  */
 
+const fs = require(`fs`)
 const path = require(`path`)
 const { createFilePath } = require(`gatsby-source-filesystem`)
 
@@ -174,6 +175,73 @@ exports.onCreatePage = async ({ page, actions }) => {
     page.matchPath = "/*"
     createPage(page)
   }
+}
+
+exports.onPostBuild = () => {
+  const pageDataRoot = path.join(process.cwd(), `public`, `page-data`)
+
+  if (!fs.existsSync(pageDataRoot)) return
+
+  const ignoredPages = new Set([
+    `404`,
+    `404.html`,
+    `offline-plugin-app-shell-fallback`,
+  ])
+  const pages = []
+
+  const collectPages = directory => {
+    fs.readdirSync(directory, { withFileTypes: true }).forEach(entry => {
+      if (!entry.isDirectory()) return
+
+      const fullPath = path.join(directory, entry.name)
+
+      if (fs.existsSync(path.join(fullPath, `page-data.json`))) {
+        const pagePath = path
+          .relative(pageDataRoot, fullPath)
+          .split(path.sep)
+          .join(`/`)
+
+        if (!ignoredPages.has(pagePath)) {
+          pages.push(pagePath === `index` ? `/` : `/${pagePath}/`)
+        }
+      }
+
+      collectPages(fullPath)
+    })
+  }
+
+  collectPages(pageDataRoot)
+
+  const resources = new Set()
+  const webpackStatsPath = path.join(
+    process.cwd(),
+    `public`,
+    `webpack.stats.json`
+  )
+
+  if (fs.existsSync(webpackStatsPath)) {
+    const webpackStats = JSON.parse(fs.readFileSync(webpackStatsPath, `utf8`))
+
+    Object.values(webpackStats.assetsByChunkName || {}).forEach(assetNames => {
+      const assetList = Array.isArray(assetNames) ? assetNames : [assetNames]
+
+      assetList.forEach(fileName => {
+        if (/\.(js|css)$/.test(fileName)) resources.add(`/${fileName}`)
+      })
+    })
+  }
+
+  fs.writeFileSync(
+    path.join(process.cwd(), `public`, `offline-pages.json`),
+    JSON.stringify(
+      {
+        pages: pages.sort(),
+        resources: Array.from(resources).sort(),
+      },
+      null,
+      2
+    )
+  )
 }
 
 exports.onCreateWebpackConfig = ({ actions }) => {
