@@ -15,7 +15,14 @@ export const project = defineType({
       name: "slug",
       type: "slug",
       options: { source: "title", maxLength: 96 },
-      validation: rule => rule.required(),
+      validation: rule =>
+        rule.required().custom(slug => {
+          const value = slug?.current
+          return typeof value === "string" &&
+            /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+            ? true
+            : "Use lowercase letters, numbers, and hyphens only"
+        }),
     }),
     defineField({
       name: "tagline",
