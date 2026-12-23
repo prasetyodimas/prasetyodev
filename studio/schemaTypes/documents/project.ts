@@ -14,24 +14,13 @@ export const project = defineType({
     defineField({
       name: "slug",
       type: "slug",
-      options: {
-        source: "title",
-        maxLength: 96,
-        slugify: input =>
-          input
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "")
-            .slice(0, 96),
-      },
+      options: { source: "title", maxLength: 96 },
       validation: rule =>
         rule.required().custom(slug => {
           const value = slug?.current
-          return typeof value === "string" &&
-            /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+          return typeof value === "string" && /^[a-z0-9_-]+$/.test(value)
             ? true
-            : "Use lowercase letters, numbers, and hyphens only"
+            : "Use lowercase letters, numbers, hyphens, and underscores only"
         }),
     }),
     defineField({
