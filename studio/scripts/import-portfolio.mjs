@@ -76,22 +76,23 @@ const uploadProjectImage = async (project, imagePath, index) => {
   }
 }
 
-const upsertProject = async (project, index) => {
+const importProjectIfMissing = async (project, index) => {
   const existing = await client.fetch(
-    `*[_type == "project" && slug.current == $slug][0]{_id, gallery}`,
+    `*[_type == "project" && slug.current == $slug][0]{_id}`,
     { slug: project.slug }
   )
 
-  const gallery =
-    existing?.gallery?.length > 0
-      ? existing.gallery
-      : (
-          await Promise.all(
-            (project.images || []).map((imagePath, imageIndex) =>
-              uploadProjectImage(project, imagePath, imageIndex)
-            )
-          )
-        ).filter(Boolean)
+  if (existing?._id) {
+    return "skipped"
+  }
+
+  const gallery = (
+    await Promise.all(
+      (project.images || []).map((imagePath, imageIndex) =>
+        uploadProjectImage(project, imagePath, imageIndex)
+      )
+    )
+  ).filter(Boolean)
 
   const document = withoutUndefined({
     _type: "project",
@@ -112,16 +113,11 @@ const upsertProject = async (project, index) => {
     sortOrder: (index + 1) * 10,
   })
 
-  if (existing?._id) {
-    await client.patch(existing._id).set(document).commit()
-    return "updated"
-  }
-
   await client.create(document)
   return "created"
 }
 
-const upsertCertification = async (certification, index) => {
+const importCertificationIfMissing = async (certification, index) => {
   const document = withoutUndefined({
     _type: "certification",
     title: certification.title,
@@ -141,8 +137,7 @@ const upsertCertification = async (certification, index) => {
   )
 
   if (existingId) {
-    await client.patch(existingId).set(document).commit()
-    return "updated"
+    return "skipped"
   }
 
   await client.create(document)
@@ -155,18 +150,20 @@ const summarize = results =>
       summary[result] += 1
       return summary
     },
-    { created: 0, updated: 0 }
+    { created: 0, skipped: 0 }
   )
 
 const projectResults = []
 for (const [index, project] of projects.entries()) {
-  projectResults.push(await upsertProject(project, index))
+  projectResults.push(await importProjectIfMissing(project, index))
   console.log(`${projectResults[index]} project: ${project.title}`)
 }
 
 const certificationResults = []
 for (const [index, certification] of certifications.entries()) {
-  certificationResults.push(await upsertCertification(certification, index))
+  certificationResults.push(
+    await importCertificationIfMissing(certification, index)
+  )
   console.log(
     `${certificationResults[index]} certification: ${certification.title}`
   )
